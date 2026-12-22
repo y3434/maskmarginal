@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PLMGauge: A Measurement Harness for Masked-Marginal Pseudo-Log-Likelihood in Protein Language Models</title>
+<style>
+  @page { size: Letter; margin: 1in; }
+  html { font-size: 12pt; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt; line-height: 2.0; color: #000; margin: 0; text-align: left;
+  }
+
+  /* ---- APA paragraph ---- */
+  p { margin: 0; text-indent: 0.5in; }
+  p.noindent, p.flush { text-indent: 0; }
+
+  /* ---- APA headings ---- */
+  h1 {                     /* Level 1: centred, bold, title case */
+    font-size: 12pt; font-weight: bold; text-align: center;
+    margin: 0; line-height: 2.0; page-break-after: avoid;
+  }
+  h2 {                     /* Level 2: flush left, bold, title case */
+    font-size: 12pt; font-weight: bold; text-align: left;
+    margin: 0; line-height: 2.0; page-break-after: avoid;
+  }
+  h3 {                     /* Level 3: flush left, bold italic, title case */
+    font-size: 12pt; font-weight: bold; font-style: italic; text-align: left;
+    margin: 0; line-height: 2.0; page-break-after: avoid;
+  }
+
+  /* ---- title page ---- */
+  .titlepage { page-break-after: always; }
+  .tp-space { height: 2.0in; }
+  .tp-title { font-weight: bold; text-align: center; margin: 0 0 2em 0; }
+  .tp-line  { text-align: center; margin: 0; }
+  .authornote { margin-top: 2.2em; }
+  .authornote h2 { text-align: center; }
+
+  .newpage { page-break-before: always; }
+
+  /* ---- abstract ---- */
+  .abstract p { text-indent: 0; }
+  .abstract p.kw { text-indent: 0.5in; }
+
+  /* ---- monospace inline ---- */
+  code, .mono {
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 10pt; line-height: 1.5; margin: 0.6em 0 0.9em 0.5in;
+    page-break-inside: avoid; white-space: pre;
+  }
+
+  /* ---- displayed equations ---- */
+  .eq {
+    margin: 0.5em 0 0.5em 0; text-align: center; text-indent: 0;
+    page-break-inside: avoid; line-height: 2.0;
+  }
+  .eq .num { float: right; }
+
+  /* ---- APA tables ---- */
+  .tbl { page-break-inside: avoid; margin: 1.1em 0 1.3em 0; line-height: 1.4; }
+  .tnum   { font-weight: bold; margin: 0 0 0 0; text-indent: 0; line-height: 2.0; }
+  .ttitle { font-style: italic; margin: 0 0 0.4em 0; text-indent: 0; line-height: 2.0; }
+  table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
+  table thead th {
+    border-top: 1px solid #000; border-bottom: 1px solid #000;
+    text-align: left; font-weight: normal; padding: 5px 8px 5px 0;
+    vertical-align: bottom;
+  }
+  table tbody td { padding: 4px 8px 4px 0; vertical-align: top; border: none; }
+  table tbody tr:last-child td { border-bottom: 1px solid #000; }
+  td.num, th.num { text-align: right; padding-right: 14px; white-space: nowrap; }
+  .tnote { font-size: 10.5pt; margin: 0.4em 0 0 0; text-indent: 0; line-height: 1.4; }
+
+  /* ---- APA figures ---- */
+  .fig { page-break-inside: avoid; margin: 1.1em 0 1.3em 0; line-height: 1.4; }
+  .fig img { width: 100%; display: block; margin: 0.3em 0 0.5em 0; }
+  .fnum   { font-weight: bold; margin: 0; text-indent: 0; line-height: 2.0; }
+  .ftitle { font-style: italic; margin: 0; text-indent: 0; line-height: 2.0; }
+
+  /* ---- references ---- */
+  .refs p {
+    text-indent: -0.5in; margin: 0 0 0 0.5in;   /* hanging indent */
+  }
+  i.stat { font-style: italic; }
+  .nw { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ============================ TITLE PAGE ============================ -->
+<div class="titlepage">
+  <div class="tp-space"></div>
+
+  <p class="tp-title">PLMGauge: A Measurement Harness for Masked-Marginal<br>
+  Pseudo-Log-Likelihood in Protein Language Models</p>
+
+  <p class="tp-line">Yassin Ali</p>
+  <p class="tp-line">Independent Researcher</p>
+
+  <div class="authornote">
+    <h2>Author Note</h2>
+    <p>Yassin Ali is an independent researcher. Correspondence concerning this article
+    should be addressed through the project repository at
+    <span class="mono">https://github.com/y3434/plmgauge</span>.</p>
+
+    <p>The software described here was extracted from a pre-registered study of
+    parameter-efficient adaptation of nanobody language models conducted by the author.
+    That study is not publicly released; its outputs are read in place by the validation
+    suite and are not redistributed. The author declares no competing interests and
+    received no funding; all computation reported here was performed on free-tier
+    resources.</p>
+
+    <p>Implementation of the library was carried out with artificial-intelligence coding
+    assistance under the author's direction and review. Every numerical claim reported in
+    this article was independently recomputed by the author from released data, with one
+    exception identified in the text.</p>
+
+    <p>Version 0.1.0. This is a preprint and has not been peer reviewed.</p>
+  </div>
+</div>
+
+<!-- ============================= ABSTRACT ============================= -->
+<div class="newpage abstract">
+  <h1>Abstract</h1>
+  <p>Masked protein language models are routinely used to score sequences, and the
+  masked-marginal pseudo-log-likelihood is the standard estimator for doing so. In
+  practice that estimator is reimplemented inline in each study's analysis code, where it
+  closes over module-level globals, silently truncates sequences exceeding an unstated
+  length limit, and arrives entangled with the study's own annotations. This article
+  describes PLMGauge, an open-source Python library that separates the measurement from
+  the conclusion. The library computes the log probability of each residue conditioned on
+  the remainder of its sequence under any masked language model whose tokenizer emits one
+  token per residue; the whole-sequence pseudo-log-likelihood as a mean log probability;
+  the difference of that quantity against a parent sequence; and the paired statistics
+  required to determine whether a difference between two models exceeds its own noise.
+  Three design decisions are reported and justified. The maximum sequence length is a
+  required argument without a default, because truncation is the only failure mode that
+  returns a plausible wrong value rather than an error. Every statistic possessing an
+  attainable floor computes that floor rather than assuming it. And the
+  complementarity-determining region extractor returns failure as a countable value, which
+  revealed that its inherited motif anchor discarded 11.31% of sequences at rates differing
+  by class, accepting 86.31% of binders against 89.00% of non-binders,
+  <i class="stat">p</i> = 1.19 &times; 10<sup>&minus;7</sup>. The library reproduces a prior
+  pre-registered study bitwise and ships three defects documented rather than corrected.</p>
+
+  <p class="kw"><i>Keywords:</i> protein language models, pseudo-log-likelihood, masked
+  marginals, research software, reproducibility, negative results</p>
+</div>
+
+<!-- ============================== BODY =============================== -->
+<div class="newpage">
+
+<h1>PLMGauge: A Measurement Harness for Masked-Marginal<br>
+Pseudo-Log-Likelihood in Protein Language Models</h1>
+
+<p>A masked protein language model assigns a probability to each residue of a sequence
+given its context. The standard way to turn that into a score for the whole sequence is
+the pseudo-log-likelihood described by Salazar et al. (2020): mask each position in turn,
+read the log probability of the true residue off the log-softmax, and aggregate. Meier et
+al. (2021) adapted the same construction to variant effects under the name
+<i>masked marginals</i>, and it has since become the default zero-shot scoring procedure
+for protein language models.</p>
+
+<p>The estimator is simple enough that essentially every study reimplements it, and that
+is where the problems begin. Written inline in a computational notebook, the scoring
+function closes over the tokenizer, the device, the special-token set, and the length
+limit as module-level globals. This is adequate for one process scoring one model and
+fails the moment two models with two tokenizers must coexist. Tokenization is typically
+performed with truncation enabled and an unexamined maximum length, so a sequence longer
+than that limit is scored over a different number of positions than its parent, and the
+resulting difference is a difference of means taken over different supports. Guard
+conditions are frequently written as bare assertions, which the Python interpreter removes
+under optimization. And the function that computes the measurement is usually the same
+function that attaches the study's affinity labels, series names, and region annotations,
+so the measurement arrives already dressed as a prediction.</p>
+
+<p>None of this is exotic. It is the ordinary condition of analysis code that was never
+intended to leave the study that produced it. The cost is paid later, by the next
+investigator, who cannot determine from the published numbers which are properties of the
+model and which are properties of the harness.</p>
+
+<h2>Purpose of the Present Work</h2>
+
+<p>PLMGauge is an attempt to pay that cost once. It is the measurement layer of a
+pre-registered study of low-rank adaptation applied to nanobody scoring (Ali, 2026a),
+extracted into a library with its globals converted to parameters, its assertions
+converted to typed exceptions, its study-specific annotations removed, and its own failure
+modes measured and published. The study from which it came reached a negative conclusion,
+and the library is deliberately constructed so that it cannot be mistaken for the
+instrument that conclusion ruled out.</p>
+
+<p>The present article reports five contributions. First, a precise and parameterized
+implementation of the masked-marginal estimator, with an explicit one-token-per-residue
+tokenizer contract that is verified rather than assumed and a required length limit.
+Second, an application programming interface that separates measurement from annotation,
+emitting measurement columns only. Third, a statistical layer whose floors are computed
+rather than quoted. Fourth, an extractor for the third complementarity-determining region
+of the heavy chain (CDR-H3) that reports its own attrition, together with a measured and
+strictly additive repair to a motif anchor whose failures proved correlated with the class
+label. Fifth, a five-tier validation suite that reproduces the originating study bitwise
+while redistributing none of its sequence data, and a published characterization of three
+defects that are reproduced rather than corrected.</p>
+
+<h1>Method</h1>
+
+<h2>The Masked-Marginal Estimator</h2>
+
+<h3>Definition</h3>
+
+<p>Let <i>s</i> denote a sequence of <i>L</i> residues and let
+<i>s</i><sub>&minus;<i>i</i></sub> denote <i>s</i> with position <i>i</i> replaced by the
+mask token. For a masked language model with parameters &theta;, the per-position masked
+marginal is</p>
+
+<p class="eq">&#8467;<sub><i>i</i></sub>(<i>s</i>) = log
+<i>p</i><sub>&theta;</sub>(<i>s<sub>i</sub></i> | <i>s</i><sub>&minus;<i>i</i></sub>)
+<span class="num">(1)</span></p>
+
+<p class="flush">and the whole-sequence pseudo-log-likelihood used throughout this library
+is the <i>mean</i> of those values, with pseudo-perplexity defined as its negative
+exponential:</p>
+
+<p class="eq">PLL(<i>s</i>) = (1 / <i>L</i>) &sum;<sub><i>i</i>=1</sub><sup><i>L</i></sup>
+&#8467;<sub><i>i</i></sub>(<i>s</i>),&emsp; PPL(<i>s</i>) = exp[&minus;PLL(<i>s</i>)]
+<span class="num">(2)</span></p>
+
+<p class="flush">For a variant <i>v</i> of a parent <i>q</i>, the quantity of primary
+interest is the difference</p>
+
+<p class="eq">&Delta;PLL(<i>v</i>, <i>q</i>) = PLL(<i>v</i>) &minus; PLL(<i>q</i>)
+<span class="num">(3)</span></p>
+
+<h3>Mean Versus Sum</h3>
+
+<p>Part of the literature defines the pseudo-log-likelihood as the sum in Equation 2
+rather than the mean. The two differ by a factor of <i>L</i> and are interchangeable only
+when every sequence under comparison has the same length. PLMGauge uses the mean for two
+reasons. First, it is the convention the originating study used, and a harness whose first
+duty is to reproduce a published value must reproduce the definition that produced it.
+Second, because &Delta;PLL is a difference of these quantities, under the sum convention a
+single-residue insertion shifts &Delta;PLL by approximately a whole log probability even
+when nothing about the model's view of the sequence has changed. The library reports the
+number of scored positions on every output row, so the sum remains recoverable; the
+convention is stated rather than assumed.</p>
+
+<p>A related hazard is that &Delta;PLL must not be computed by exponentiating first. The
+ratio PPL(<i>v</i>) / PPL(<i>q</i>) is a perplexity ratio, and although it is a monotone
+function of &Delta;PLL for a fixed pair, substituting the ratio for the difference changes
+the rank order whenever per-sequence means are reweighted non-linearly, which is precisely
+what occurs when sequence lengths differ across a set. PLMGauge therefore computes the
+pseudo-log-likelihood as a mean log probability and offers perplexity as a derived
+convenience, never as an intermediate.</p>
+
+<h3>Computing &Delta;PLL by Subtraction</h3>
+
+<p>&Delta;PLL is computed by subtracting the parent's already-computed pseudo-log-likelihood
+rather than by re-deriving the parent in a second pass. This is not a performance decision.
+Re-deriving introduces a second rounding of the parent's mean, which defeats exact
+reproduction of a published table. Computing by subtraction reproduces the originating
+study's &Delta;PLL column bitwise across all 420 rows of its released output, with a maximum
+absolute difference of exactly zero. A parent scored against itself is therefore exactly
+zero rather than a small residual.</p>
+
+<h3>The Single-Position Marginal</h3>
+
+<p>Given the parent's full log-softmax row at a masked position <i>i</i>, the
+single-position marginal for substituting wild-type residue <i>w</i> with mutant residue
+<i>m</i> is</p>
+
+<p class="eq"><i>m</i><sub><i>i</i></sub> = log
+<i>p</i><sub>&theta;</sub>(<i>m</i> | <i>q</i><sub>&minus;<i>i</i></sub>) &minus; log
+<i>p</i><sub>&theta;</sub>(<i>w</i> | <i>q</i><sub>&minus;<i>i</i></sub>)
+<span class="num">(4)</span></p>
+
+<p class="flush">This is the quantity Meier et al. (2021) term the masked-marginal variant
+score, and it is cheaper to obtain than Equation 3: one forward pass over the parent yields
+a score for every single substitution at every position. It is also strictly local. Read
+from the parent's own row, it cannot represent the fact that substituting at one position
+changes what the model expects at another, and it is therefore blind to epistasis by
+construction.</p>
+
+<p>PLMGauge computes this quantity, labels it explicitly, and treats it as secondary
+throughout. The originating study pre-registered &Delta;PLL as its primary measure and
+explicitly forbade substituting the single-position marginal for it should the latter
+correlate more strongly, on the grounds that selecting the better of two quantities after
+observing both is precisely what pre-registration exists to prevent. The library preserves
+that ordering in its documentation and column names.</p>
+
+<h3>Computational Cost</h3>
+
+<p>Scoring one sequence of length <i>L</i> requires <i>L</i> forward passes over a
+length-<i>L</i> input, because each position must be masked separately. PLMGauge batches
+the <i>L</i> masked copies into a single padded batch when the batch size permits, so in
+practice one antibody variable domain of roughly 120 residues is one forward pass at a
+batch size of 256. The accumulation is vectorized: an earlier version in the originating
+study retrieved each value individually, forcing a device-to-host synchronization at every
+position.</p>
+
+<h2>Implementation</h2>
+
+<h3>From Globals to Parameters</h3>
+
+<p>The originating study's scoring functions closed over six module-level globals: the
+tokenizer, the special-token identifier set, the device, a flag indicating whether the
+tokenizer requires residues to be space-separated, the residue-to-token-identifier map, and
+the length limit. PLMGauge converts these into two objects. A frozen tokenizer
+specification holds everything about a tokenizer that scoring requires, resolved once at
+construction. A scorer object binds a model to that specification together with a device and
+a batch size. Two scorers over two different models and tokenizers can therefore coexist in
+one process, which the notebook form could not support.</p>
+
+<h3>The Tokenizer Contract</h3>
+
+<p>Masked-marginal scoring is defined only for a vocabulary that emits exactly one token per
+residue. A sub-word tokenizer breaks the correspondence between positions and residues, and
+the resulting quantity is not comparable to anything. Some protein tokenizers expect
+residues to be space-separated and others expect them raw.</p>
+
+<p>PLMGauge resolves this in two steps. A probe heuristic tokenizes a fixed ten-residue
+probe both raw and space-joined and selects whichever token count falls closer to
+<i>n</i> + 2. That heuristic is treated only as a suggestion: the tokenizer specification's
+constructor then verifies the round trip and raises a typed contract error if the probe does
+not produce exactly one token per residue plus two special tokens. A tokenizer that cannot
+satisfy the contract is rejected at construction rather than producing silently meaningless
+values later.</p>
+
+<h3>The Required Length Limit</h3>
+
+<p>Truncation is this harness's only failure mode that yields a plausible wrong value
+instead of an error. If a sequence exceeds the tokenizer's length limit, its tail is
+discarded, the masked-marginal mean is taken over fewer positions than the parent's, and the
+resulting &Delta;PLL is indistinguishable from a valid one.</p>
+
+<p>PLMGauge therefore makes the maximum length a required argument with no default value
+anywhere in the interface, on the reasoning that a library default silently truncates
+somebody else's protein. After tokenization, the number of non-special token positions is
+compared against the sequence length, and a mismatch raises a typed truncation error
+carrying the residue count, the scorable count, the limit, and an optional label.</p>
+
+<p>Every guard in the library is a typed exception rather than an assertion. In a notebook
+executed once with assertions live, an assertion is a reasonable guard. In an installed
+library it is not: optimized execution removes assertions, and a truncation guard that
+disappears under optimization is worse than no guard at all, because the resulting value is
+indistinguishable from a correct one.</p>
+
+<h3>Separating Measurement From Annotation</h3>
+
+<p>The originating study's variant scorer emitted affinity values, series labels, and
+region assignments alongside the measurement, because it was the study. The library's
+variant scorer emits a tag, a name, the number of scored positions, the
+pseudo-log-likelihood, &Delta;PLL, and pseudo-perplexity, together with the single-position
+columns on request, and nothing further. Affinities, labels, and region annotations are the
+caller's to join by name.</p>
+
+<p>This is a deliberate refusal rather than an oversight. A library that emitted an affinity
+column beside a model score would invite the reader to believe that the harness knows
+something about affinity. It does not: nothing in PLMGauge has any representation of an
+antigen, an epitope, or a binding event. The package contains no function named
+<span class="mono">predict</span>, <span class="mono">rank</span>, or
+<span class="mono">score_binders</span>, and the training routine from the originating study
+is deliberately not distributed, because a library that fine-tunes a protein language model
+and then ranks candidate sequences is the framing this package exists to refuse.</p>
+
+<h3>Numerical Precision</h3>
+
+<p>The per-position log-probability vector is accumulated in double precision, whereas the
+optional full log-softmax rows used by Equation 4 are retained in single precision. This
+asymmetry is not an oversight awaiting correction. All 420 single-position marginals in the
+originating study's released output are exactly representable in single precision while its
+pseudo-log-likelihood column is not, which is the signature of exactly this pair of
+precisions. Widening the rows to double precision would alter published values. The
+constraint is documented at the call site and pinned by a property test.</p>
+
+<h3>Dependency Structure</h3>
+
+<p>Importing PLMGauge loads NumPy (Harris et al., 2020) and nothing further. PyTorch and the
+Transformers library (Wolf et al., 2020) are imported inside the functions that require
+them, so the statistical, identity, and CDR-H3 layers operate in an environment with no
+deep-learning stack. Three optional extras are offered: one for forward passes, one for
+Biopython-backed gapped identity (Cock et al., 2009), and one for exact immunoglobulin
+numbering through the RIOT package (Dudzic et al., 2024).</p>
+
+<p>The numbering extra is kept optional for a licensing reason rather than a weight reason.
+RIOT is licensed for non-commercial use by non-commercial organizations, and making it a
+hard dependency would silently impose that restriction on everyone who installs PLMGauge.
+The regular-expression fallback described below carries no such constraint. Relatedly, the
+originating study's gapped-identity routine invoked a package installer through a subprocess
+when its import failed; that behavior is deliberately not reproduced, because a library that
+installs packages into its caller's environment is a library that cannot be trusted in
+one.</p>
+
+<h2>Statistical Procedures</h2>
+
+<p>The statistics in PLMGauge are not a general toolkit. They are the specific set the
+originating study required in order to decide whether a difference between two model arms
+was real, reproduced faithfully and documented with their limits. Two conventions run
+through all of them.</p>
+
+<p>The first is that the rank correlation reproduces to the bit whereas its probability
+value does not. Spearman's &rho; is a rational function of integer ranks and therefore
+reproduces exactly across platforms and library versions. Its <i class="stat">p</i> value
+passes through a <i class="stat">t</i> or beta cumulative distribution function and shifts
+between releases of SciPy (Virtanen et al., 2020). Any function returning both returns a
+&rho; that may be compared exactly and a <i class="stat">p</i> that must be compared within
+a tolerance. The partial correlation and the paired bootstrap are bit-exact in neither
+output, because they pass through a LAPACK least-squares routine and a resampling loop
+respectively; this is stated in their documentation rather than discovered by a user whose
+continuous integration has failed.</p>
+
+<p>The second convention is that a probability value below its own floor is an artifact.
+Several of these tests have a smallest value they can possibly return, fixed by the design
+rather than by the data. PLMGauge computes those floors rather than quoting them.</p>
+
+<h3>The Signed-Rank Floor</h3>
+
+<p>A two-sided Wilcoxon signed-rank test on <i class="stat">n</i> paired observations cannot
+return a probability below a value determined by <i class="stat">n</i> alone, because the
+most extreme configuration the test can observe is one in which every difference shares a
+sign. The library computes that value by running the test on the vector
+[1, 2, &hellip;, <i class="stat">n</i>] and returning its probability. At
+<i class="stat">n</i> = 10 it returns .001953125, which is 2 / 2<sup>10</sup>.</p>
+
+<p>The intended use is to print the floor beside the obtained probability, so that the
+comparison is visible to the reader rather than assumed by the author. With ten seeds, an
+obtained <i class="stat">p</i> = .004 is two steps above the floor rather than a small number
+in an unbounded range, and a reported <i class="stat">p</i> &lt; .001 would be an
+impossibility.</p>
+
+<h3>Permutation Probability Values</h3>
+
+<p>The permutation routine returns a two-sided probability for a single Spearman &rho; using
+the add-one estimator (<i>hits</i> + 1) / (<i>permutations</i> + 1), which cannot return
+zero. Its own floor is therefore the reciprocal of one more than the permutation count: at
+the study's 20,000 permutations, 4.9998 &times; 10<sup>&minus;5</sup>. The comparison
+tolerance and the generator seed are reproduced from the study exactly, because the
+function's responsibilities include reproducing the study's published value.</p>
+
+<h3>Seed-Level Noise Floor</h3>
+
+<p>When an experiment is repeated across random seeds, the within-arm standard deviation of
+the statistic across seeds is a floor on what counts as a difference: an observed gap smaller
+than that quantity is not distinguishable from re-running the same procedure. The library
+computes one arm's sample standard deviation, with the divisor appropriate to a sample
+because the seeds are a sample from the seed distribution rather than its entirety. Taking
+the maximum across arms is left to the caller deliberately, so that the choice appears in the
+calling code rather than being concealed within the library.</p>
+
+<h3>Observation-Level Paired Bootstrap</h3>
+
+<p>The paired bootstrap resamples observation indices, so both arms encounter the same drawn
+observations in every replicate and the comparison is paired by construction. Replicates
+whose resample is too degenerate to rank, meaning fewer than three distinct values on either
+axis, are skipped, and the skip count is returned rather than discarded, because a large skip
+count indicates that the resulting interval describes a different population than the caller
+requested.</p>
+
+<p>This answers a different question from the seed-level floor: whether a different set of
+observations would have produced a different ordering, rather than whether a different random
+seed would have. The two are separate uncertainty estimates over separate populations, and
+when they disagree, that disagreement is information about which resampling the result
+depends upon rather than license to quote whichever interval is narrower.</p>
+
+<h3>Partial Correlation</h3>
+
+<p>The partial correlation routine ranks three variables, residualizes the first two on the
+third by least squares, and computes a Pearson correlation of the residuals. Its probability
+value derives from a Pearson routine using <i class="stat">df</i> = <i class="stat">n</i>
+&minus; 2. A first-order partial correlation has expended one further degree of freedom on
+the covariate and requires <i class="stat">n</i> &minus; 3. The returned probability is
+therefore slightly anti-conservative.</p>
+
+<p>PLMGauge reproduces this faithfully, because the originating study's published
+<i class="stat">p</i> = .672 at <i class="stat">n</i> = 19 is this number and a harness must
+be able to reproduce a published figure. It also provides a corrected variant returning the
+same point estimate against <i class="stat">df</i> = <i class="stat">n</i> &minus; 3. At the
+study's own sample size the difference is immaterial to the conclusion, .672 against .682,
+both far from any threshold; but the gap widens as <i class="stat">n</i> decreases and as the
+magnitude of &rho; increases, which is exactly the regime in which a borderline claim would be
+made. New work should use the corrected form; the uncorrected form exists to reproduce the
+past.</p>
+
+<h3>Handling Degenerate Groups</h3>
+
+<p>The grouped correlation routine returns missing values together with the group size when a
+group contains fewer than four rows or fewer than three distinct values on the predictor axis,
+rather than raising an error. This is the appropriate behavior for a sweep across subgroups:
+one subgroup must be able to report insufficient data without destroying the others. The group
+size is returned in every case, so a missing value can always be attributed.</p>
+
+<h2>CDR-H3 Extraction</h2>
+
+<p>The CDR-H3 loop is the dominant determinant of antibody specificity and the region most
+analyses seek to isolate. PLMGauge includes an extractor because the originating study
+required one, and includes a census of that extractor's failures because the study discovered,
+belatedly, that its own extractor was discarding sequences in a manner correlated with the
+class label.</p>
+
+<h3>The Frozen Anchor</h3>
+
+<p>The originating study's extractor is a single regular expression:</p>
+
+<pre>C([A-Z]{3,35}?)(?=WG[QRKAE]G)</pre>
+
+<p>It is tempting to read this as a crude approximation to CDR-H3. It is not. The captured
+group is, by construction, the residues falling strictly between the conserved cysteine and
+the conserved tryptophan that bracket the loop, which is exactly CDR3 under the unique
+numbering of Lefranc et al. (2003), positions 105 through 117. Measured against real numbering
+from RIOT (Dudzic et al., 2024) across the 38,599 unique heavy-chain-only variable domains of
+the AVIDa-hIL6 dataset (Tsuruta et al., 2023), the two agree on 99.19% of the sequences for
+which both produce a loop, 33,897 of 34,173. An independent audit measured 99.64% agreement on
+the originating study's own 840-sequence set.</p>
+
+<p>What is brittle is not the definition but the anchor-finder: the two literal motifs used to
+locate the definition's boundaries. The Results section reports the census.</p>
+
+<h3>A Measured Repair</h3>
+
+<p>PLMGauge's default extractor adds an alternative lookahead,
+<span class="mono">[A-Z]{3}GTQVTVSS</span>. That alternative places the boundary exactly three
+residues before position 121, that is, at position 118, which is the same boundary the frozen
+anchor locates, but reaches it from the more conserved downstream motif. The frozen behavior
+remains available behind a flag, for anyone who must reproduce a result computed with it.</p>
+
+<h3>The Length Cap</h3>
+
+<p>The <span class="mono">{3,35}</span> quantifier appears to be a loop-length bound, and it
+is genuinely exceeded: true CDR3 length on this benchmark reaches 44. But only 2 of 38,599
+sequences exceed 35, and the cap's substantive function proves to be something else. A regular
+expression search returns the leftmost match, and the leftmost cysteine in a variable domain is
+the framework-1 cysteine at numbered position 23, roughly 91 residues upstream of framework 4.
+The value 35 is what prevents the match from beginning there. PLMGauge retains 35 as the
+default, exposes it as a parameter, and flags the boundary case: a loop whose length falls
+exactly on the cap is returned with low confidence and an explicit reason, because at that
+boundary the expression cannot distinguish a genuine cap-length loop from a longer one
+truncated to fit.</p>
+
+<h3>Failure as a Value</h3>
+
+<p>Three tiers are available, selected by argument: exact numbering through RIOT; the labelled
+regular-expression heuristic; and an automatic mode that uses the numberer when it is
+importable, falls back to the heuristic when it is not, and, when both are available, reports
+their disagreement rather than silently preferring one. The method is recorded for each
+sequence, because the automatic mode can fall back mid-batch and a column of mixed provenance
+claiming a single method is worse than no column at all. The region definition is recorded as a
+sentence rather than a scheme name, because two numbering tools can return different strings
+for what both call the same region (Dunbar &amp; Deane, 2016).</p>
+
+<p>The extractor always returns a result object: never a null value, never a bare string. A
+failure is a result carrying a null loop and a reason that can be counted. That is what makes
+the attrition census possible, and the census is the point. Given optional class labels, the
+census returns per-class acceptance rates and a chi-square test of independence between class
+and acceptance; when the test cannot be computed it records why rather than omitting itself, so
+that "not computed" is never mistaken for "not significant."</p>
+
+<h2>Validation Design</h2>
+
+<h3>Test Architecture</h3>
+
+<p>PLMGauge is tested in five tiers, which differ in what they constitute evidence of. Table 1
+summarizes them.</p>
+
+<div class="tbl">
+<p class="tnum">Table 1</p>
+<p class="ttitle">Composition of the Five-Tier Validation Suite</p>
+<table>
+<thead>
+<tr><th>Tier</th><th>Claim established</th><th class="num">Cases</th><th>Requires</th></tr>
+</thead>
+<tbody>
+<tr><td>0. Extraction</td><td>The library's function is the study's function</td><td class="num">45</td><td>Study source</td></tr>
+<tr><td>1. Golden statistics</td><td>Every statistic reproduces released values</td><td class="num">14</td><td>Study results</td></tr>
+<tr><td>2. Golden identity</td><td>Identity measures and cluster counts reproduce</td><td class="num">7</td><td>Study results</td></tr>
+<tr><td>3. Golden scorer</td><td>Real forward passes reproduce the score block</td><td class="num">11</td><td>Model and results</td></tr>
+<tr><td>4. Properties</td><td>Invariants and pinned defects</td><td class="num">41</td><td>Nothing</td></tr>
+</tbody>
+</table>
+<p class="tnote"><i>Note.</i> Cases are collected test cases after parameterization; the suite
+comprises 83 test functions. Of 118 cases, 114 execute and 4 are opt-in bit-exactness checks
+requiring a CUDA device.</p>
+</div>
+
+<p>Tier 0 merits comment. It does not test that the library behaves like the study's code; it
+loads the study's own function definitions and asserts bitwise equality of outputs on identical
+inputs within the same process. That is the strongest available evidence that an extraction did
+not alter the object it extracted. Tier 3 carries the most weight for the principal claim: it
+executes real forward passes through nanoBERT (Hadsund et al., 2024), a model trained on
+approximately ten million nanobody sequences drawn from the INDI database (Deszyński et al.,
+2022), and reproduces the originating study's released unadapted-arm score block.</p>
+
+<h3>Data Handling and Licensing</h3>
+
+<p>Tiers 0 through 3 read the originating study's files in place, by walking upward from the
+test module to locate the repository that produced them. If those files are absent, the tests
+skip with an explicit reason. This is a licensing constraint rather than a convenience: the
+affinity ladder used by the study derives from a granted United States patent whose sequences
+are claimed subject matter and whose inclusion in the study grants no license. Copying them into
+a permissively licensed package would purport to grant rights that are not the author's to give.
+No sequence or affinity data is distributed with PLMGauge, and the repository's ignore rules
+block sequence and tabular file extensions outright as a second line of defence.</p>
+
+<p>Because skipping is a silent loss of coverage, the suite offers an option converting every
+missing-fixture skip into a failure. A passing run on a machine that is supposed to possess the
+fixtures therefore cannot succeed by accident. Tier 4 requires nothing and executes anywhere.</p>
+
+<p>One episode is worth recording, because it generalizes. An early build of this package honored
+a rule of the form "vendor no fixture file" and nonetheless inlined a claimed variable-domain
+sequence verbatim, once as a documentation example and once as a test constant. The rule was
+followed; the sequence travelled regardless. The transferable lesson for any extraction from a
+license-constrained study is to sweep for sequences rather than for files. Adjacent string
+literals must be joined at the syntax-tree level before matching, because a split literal is
+invisible to a text search, and comments must be included, because quoting a claimed fragment in
+order to explain its removal re-inlines it. Both occurrences were replaced with a synthetic
+camelid scaffold whose CDR-H3 spells the word SYNTHETIC, which was then verified window by window
+to collide with nothing in the public benchmark and to contain no substring of any claimed
+sequence.</p>
+
+<h3>The Affinity Ladder</h3>
+
+<p>The originating study's final instrument test used a published 20-variant ladder: a parental
+anti-transferrin-receptor variable domain and 19 single substitutions, each with an apparent
+dissociation constant measured against mouse and human receptor. Three model arms were scored.
+Arm A is the unadapted base model, deterministic and therefore a single run. Arm B is nanoBERT
+carrying a low-rank adapter (Hu et al., 2022) trained on the study's target-specific sequence
+pool. Arm C is the matched control: an identical adapter architecture trained on a general
+nanobody pool, matched to Arm B for size and CDR-H3 length distribution but carrying no
+information about the target. Both adapted arms were run across ten seeds.</p>
+
+<h3>Reference Environment</h3>
+
+<p>The reference environment for the values reported below is recorded in the originating study's
+run configuration: nanoBERT with 14,466,777 parameters, 6 layers, and a hidden size of 320;
+Transformers 4.57.6; PEFT 0.21.2; PyTorch 2.11.0 with CUDA 13.0. The adapter is deliberately small:
+rank 2 on the query projection, 7,680 trainable parameters, 0.053% of the model. Remaining
+hyperparameters were a learning rate of 1 &times; 10<sup>&minus;4</sup>, a batch size of 8, a
+patience of 3, a masking probability of .15 following the corruption scheme of Devlin et al.
+(2019), a maximum length of 160, 10 seeds per arm, 20,000 permutations, 10,000 bootstrap
+replicates, a clustering threshold of .80, and a leakage threshold of .95. Sixteen of twenty runs
+stopped early and four reached the epoch cap, satisfying the pre-registered convergence gate.</p>
+
+<h1>Results</h1>
+
+<h2>Reproduction of the Originating Study</h2>
+
+<p>All 118 collected test cases pass in the reference environment, with the 4 opt-in device-specific
+checks skipped. The &Delta;PLL column reconstructs bitwise from the pseudo-log-likelihood column
+across all 420 released rows, with a maximum absolute difference of exactly zero. All 420
+single-position marginals are exactly representable in single precision. Tier 3 reproduces the
+released unadapted-arm score block through real forward passes, which establishes that the
+measurement implemented in this library is, to the precision the quantity admits, the measurement
+the study published.</p>
+
+<h2>CDR-H3 Anchor Attrition</h2>
+
+<p>Table 2 reports the anchor census over the 38,599 unique variable domains of AVIDa-hIL6
+(Tsuruta et al., 2023). The frozen anchor discards 11.31% of sequences, and it does not discard
+them at random with respect to the label: binders are accepted at 86.31% and non-binders at
+89.00%, a difference not plausibly attributable to chance at this sample size. A dataset filtered
+through this expression is a dataset whose class balance has been quietly shifted, and the shift
+is invisible downstream, because the discarded rows are simply absent.</p>
+
+<div class="tbl">
+<p class="tnum">Table 2</p>
+<p class="ttitle">CDR-H3 Anchor Census Over 38,599 Unique Variable Domains</p>
+<table>
+<thead>
+<tr>
+  <th>Anchor</th><th class="num">Fires</th><th class="num">Coverage</th>
+  <th class="num">Binders</th><th class="num">Non-binders</th>
+  <th class="num">&chi;<sup>2</sup></th><th class="num"><i class="stat">p</i></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Frozen</td><td class="num">34,233</td><td class="num">88.69%</td>
+  <td class="num">86.31%</td><td class="num">89.00%</td>
+  <td class="num">28.04</td><td class="num">1.19 &times; 10<sup>&minus;7</sup></td>
+</tr>
+<tr>
+  <td>Relaxed</td><td class="num">38,226</td><td class="num">99.03%</td>
+  <td class="num">99.21%</td><td class="num">99.01%</td>
+  <td class="num">1.41</td><td class="num">.236</td>
+</tr>
+</tbody>
+</table>
+<p class="tnote"><i>Note.</i> A sequence is labelled a binder if annotated as binding any antigen
+in the dataset; 4,425 of 38,599 (11.46%) are binders. The frozen anchor is
+<span class="mono">WG[QRKAE]G</span>; the relaxed anchor adds
+<span class="mono">[A-Z]{3}GTQVTVSS</span> as an alternative. Chi-square tests independence between
+class and acceptance, with Yates's continuity correction, <i class="stat">df</i> = 1. Agreement
+between the two anchors on the captured loop, across all sequences for which both fire, is
+34,233/34,233 = 100.0000%. All values were recomputed from the released dataset.</p>
+</div>
+
+<p>The cause is specific and measurable. Of the 4,366 sequences the frozen anchor refuses, 4,228
+(96.8%) contain no instance of the motif anywhere: their framework 4 carries a point substitution.
+They are not malformed. Of the 4,366, 4,145 (94.9%) still carry the more conserved downstream motif
+<span class="mono">GTQVTVSS</span>, and a real numberer recovers 99.29% of them. The commonest
+framework-4 variants among the anchorless refusals are <span class="mono">RGQGTQVTVSS</span>
+(1,070), <span class="mono">VDKGTQVTVSS</span> (326), <span class="mono">RSQGTQVTVSS</span> (313),
+<span class="mono">WGPGTQVTVSS</span> (250), and <span class="mono">WGLGTQVTVSS</span> (234): ordinary
+germline variation at a position the expression treated as invariant. Across the full benchmark the
+frozen motif is present in 89.05% of unique domains and <span class="mono">GTQVTVSS</span> in
+96.81%.</p>
+
+<p>The relaxed anchor lifts coverage from 88.69% to 99.03% while agreeing with the frozen anchor on
+the captured loop in 34,233 of 34,233 cases. The change is strictly additive: it never alters a loop
+the frozen anchor would have found, and only recovers loops the frozen anchor missed. Agreement with
+real numbering is 99.08% across 38,162 sequences against the frozen anchor's 99.19% across 34,173,
+representing the same definitional fidelity over 3,989 additional sequences and yielding 37,811
+correct loops against 33,897. The label-correlated attrition disappears,
+<i class="stat">p</i> = .236.</p>
+
+<p>Table 3 reports the sensitivity of the captured loop to the length cap, which demonstrates that
+raising the cap is not a free repair.</p>
+
+<div class="tbl">
+<p class="tnum">Table 3</p>
+<p class="ttitle">Sensitivity of the Captured Loop to the Length Cap</p>
+<table>
+<thead>
+<tr><th>Cap</th><th class="num">35</th><th class="num">40</th><th class="num">44</th>
+<th class="num">48</th><th class="num">55</th><th class="num">60</th><th class="num">None</th></tr>
+</thead>
+<tbody>
+<tr><td>Agreement</td>
+<td class="num">100.0000%</td><td class="num">99.9036%</td><td class="num">99.7926%</td>
+<td class="num">99.5385%</td><td class="num">99.2405%</td><td class="num">97.3710%</td>
+<td class="num">0.3301%</td></tr>
+</tbody>
+</table>
+<p class="tnote"><i>Note.</i> Agreement is measured against the frozen cap of 35, across the
+sequences for which both forms fire. Removing the cap entirely alters the captured loop on 34,120 of
+34,233 sequences (99.67%), silently returning the whole framework-1-to-framework-4 span. Recomputed
+for this article.</p>
+</div>
+
+<h2>Rank Agreement Between &Delta;PLL and Measured Affinity</h2>
+
+<p>Figure 1 and Table 4 report Spearman's &rho; between &Delta;PLL and measured
+log<sub>10</sub> <i>K</i><sub>d</sub>, by variant subset. Negative values are the expected direction,
+corresponding to higher sequence likelihood accompanying tighter binding.</p>
+
+<div class="fig">
+<p class="fnum">Figure 1</p>
+<p class="ftitle">Rank Agreement Between &Delta;PLL and Measured Affinity, by Variant Subset</p>
+<img src="figure1-envelope-chart.png" alt="Forest plot of Spearman's rho between delta-PLL and measured log10 Kd across four variant subsets and three model arms.">
+<p class="tnote"><i>Note.</i> For the two adapted arms the point is the mean of the per-seed &rho;
+across ten seeds and the bar is the observed seed range, from the minimum to the maximum of those ten
+values. It is not a confidence interval and implies no sampling model. The unadapted arm is a single
+deterministic run and therefore has no interval. Affinities are apparent dissociation constants from
+cell-surface flow cytometry rather than surface plasmon resonance or biolayer interferometry, and
+therefore incorporate receptor density and avidity from the detection sandwich. Recomputed for this
+article from the study's released per-variant output.</p>
+</div>
+
+<div class="tbl">
+<p class="tnum">Table 4</p>
+<p class="ttitle">Spearman Rank Correlation Between &Delta;PLL and Measured
+log<sub>10</sub> <i>K</i><sub>d</sub></p>
+<table>
+<thead>
+<tr>
+  <th>Subset</th><th class="num"><i class="stat">n</i></th>
+  <th class="num">Arm A</th><th class="num">Arm B</th><th class="num">Arm C</th>
+  <th class="num">B worse</th><th class="num"><i class="stat">p</i></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Alanine, mouse</td><td class="num">8</td><td class="num">&minus;.238</td>
+  <td class="num">&minus;.350 (.058) [&minus;.405, &minus;.286]</td>
+  <td class="num">&minus;.502 (.089) [&minus;.643, &minus;.405]</td>
+  <td class="num">8/10</td><td class="num">.008</td>
+</tr>
+<tr>
+  <td>Conservative, mouse</td><td class="num">9</td><td class="num">.133</td>
+  <td class="num">.080 (.135) [&minus;.067, .217]</td>
+  <td class="num">.073 (.108) [&minus;.117, .217]</td>
+  <td class="num">5/10</td><td class="num">.752</td>
+</tr>
+<tr>
+  <td>Pooled, mouse</td><td class="num">18</td><td class="num">&minus;.327</td>
+  <td class="num">&minus;.388 (.055) [&minus;.463, &minus;.309]</td>
+  <td class="num">&minus;.456 (.048) [&minus;.534, &minus;.387]</td>
+  <td class="num">9/10</td><td class="num">.004</td>
+</tr>
+<tr>
+  <td>Pooled, human</td><td class="num">20</td><td class="num">.147</td>
+  <td class="num">.096 (.064) [.014, .188]</td>
+  <td class="num">.047 (.068) [&minus;.039, .153]</td>
+  <td class="num">8/10</td><td class="num">.051</td>
+</tr>
+</tbody>
+</table>
+<p class="tnote"><i>Note.</i> Arm A is the unadapted base model, a single deterministic run. Arms B
+and C are mean &rho; across ten seeds, with the sample standard deviation in parentheses and the
+observed seed range in brackets. Arm B is adapted on the target-specific pool; Arm C is the matched
+general-nanobody control. "B worse" is the number of seeds on which the target-adapted arm ranked
+measured affinity less well than its control. The <i class="stat">p</i> value is two-sided
+Wilcoxon signed-rank on the paired per-seed difference, against a computed floor of .002.</p>
+</div>
+
+<p>The four rows disagree with one another by more than any of them differs from zero. &Delta;PLL
+recovers an affinity ordering for alanine substitutions on the species toward which the adapted models
+were trained. It carries no signal on conservative substitutions, where the seed range crosses zero in
+both adapted arms. It carries none across species.</p>
+
+<p>The originating study's own conclusion is visible in the final two columns: on the pooled mouse
+subset the target-adapted arm ranked measured affinities less well than a control that carried no
+information about the target, on 9 of 10 seeds.</p>
+
+<h2>Divergence Between Two Resamplings</h2>
+
+<p>The pooled-mouse comparison illustrates the distinction drawn in the Method section between
+seed-level and observation-level uncertainty. The mean per-seed gap between Arms B and C is .068. The
+seed-level interval across the ten paired differences is [.038, .097], which excludes zero. The
+observation-level paired bootstrap across 10,000 replicates returns [&minus;.053, .258], which does
+not.</p>
+
+<p>Both are correct answers to their own questions. Re-running the adaptation with different seeds
+would very likely preserve the ordering; drawing a different set of twenty variants might not. The gap
+between the two intervals is a statement about where the uncertainty resides, in this case in the
+twenty observations rather than in the training stochasticity, and it is exactly the information lost
+when a report presents only the narrower interval. PLMGauge returns both and names them differently; it
+does not combine them.</p>
+
+<h2>A Noise Floor Overriding a Significance Test</h2>
+
+<p>The most instructive validation result is one in which the harness contradicted a conventional
+significance test. In the study's confirmatory run of this protocol, the mean per-seed gap between Arms
+B and C was .036 with a signed-rank <i class="stat">p</i> = .037. A probability below .05 is
+conventionally reported as a difference. But the pre-registered seed-level noise floor, taken as the
+larger of the two arms' within-arm standard deviations across seeds, was .043. The observed gap was
+smaller than the amount the statistic moves when only the seed changes. The pre-registered verdict was
+therefore no detectable difference, and that is what the study recorded.</p>
+
+<p>A later run with the epoch cap raised from 40 to 150, labelled exploratory in its own run
+configuration because its motivation was post hoc, produced a gap of .068 against a floor of .055 and
+the verdict reported in Table 4. That distinction is maintained in the study's record and is maintained
+here: the exploratory run cannot confirm anything, and the confirmatory run detected nothing. The
+episode is reported not because the biology is this article's subject but because it is the clearest
+available demonstration of what a computed floor is for. A floor fixed in advance can withdraw a claim
+that a probability value would have granted.</p>
+
+<h2>Leakage Control</h2>
+
+<p>The study's pre-registration required that no ladder sequence be excessively similar to any
+training-pool member. The library's leakage primitive computes every available identity measure rather
+than only the one being thresholded, keys the decision on the strictest measure available, and names
+that measure in its output, so that a guard executed without alignment support is never silently
+mistaken for one executed with it. On the converged run the maximum gapped identity from any ladder
+sequence to any pool member was .721 against a threshold of .95, with zero unalignable pairs. Reporting
+all three measures is what renders that figure interpretable: the corresponding ungapped maximum was
+.559, and a guard keyed on that value alone would have been measuring something substantially weaker
+than it claimed.</p>
+
+<h1>Discussion</h1>
+
+<h2>Interpreting the Envelope</h2>
+
+<p>Read as an instrument specification rather than as a result about antibodies, Table 4 reports the
+envelope within which &Delta;PLL from this model family carries affinity information at all. A single
+summary number for whether &Delta;PLL tracks affinity would be a fiction. The practical recommendation
+that follows is that any application of masked-marginal scoring to an affinity question should establish
+its own envelope on its own assay before a ranking is taken seriously, and should report the subsets on
+which the instrument failed alongside those on which it succeeded.</p>
+
+<h2>Defects Reproduced Rather Than Corrected</h2>
+
+<p>Three behaviors in PLMGauge are wrong in the sense that a user would not want them, and are
+reproduced regardless. The tension is genuine: a harness whose first duty is to reproduce a published
+study cannot quietly improve the functions that produced it, because the improved version no longer
+reproduces anything. PLMGauge resolves this identically in all three cases. The behavior is reproduced,
+documented at the point of use, and pinned by a property test so that nobody corrects it inadvertently;
+and where a correct alternative exists, that alternative is provided under a different name.</p>
+
+<h3>Ungapped Positional Identity</h3>
+
+<p>The study's identity measure compares position <i>i</i> to position <i>i</i> only and divides by the
+longer of the two lengths. It has two defects, and both deflate the value returned. It is
+frameshift-blind, returning zero for a pair in which the shorter sequence is contained in the longer one
+verbatim at an offset of one; and the denominator charges a length difference as mismatch even where the
+residues agree.</p>
+
+<p>Across the originating study's own 8,400-pair leakage set the ungapped measure averages .205 against
+a gapped mean of .538, a mean understatement of .332 with a maximum of .654, and the gapped measure was
+never lower than the ungapped one in any of the 8,400 pairs. The study's own note records the same effect
+over a different set of 239 sequences: 1,154 pairs this measure scores below .80 are at or above .80
+under alignment, with a worst case of 100% gapped against 7.2% ungapped. These two figures are quoted
+from the originating study's released output and its source note respectively; unlike every other value
+in this article, they could not be recomputed here, because the training pools are not distributed.</p>
+
+<p>Both defects deflate, which for a leakage guard is the false-negative direction: the measure can miss
+a related pair but cannot invent one. That is the safe direction for the threshold and the unsafe
+direction for the conclusion, and the distinction is worth stating plainly, because it is easily
+inverted. A deflating identity measure makes a leakage guard weaker rather than more conservative. It
+fragments clusters and can place genuine near-duplicates into different folds of a nominally
+cluster-disjoint split, and every cluster and component count computed with it is an upper bound on the
+number of independent lineages. PLMGauge therefore provides three measures, each named for what it
+computes, with no generically named identity function for a caller to reach for by accident, and routes
+the guard through a primitive that reports all three. Gapped identity uses the substitution matrix of
+Henikoff and Henikoff (1992).</p>
+
+<h3>Order-Dependent Greedy Clustering</h3>
+
+<p>Single-pass greedy clustering assigns each sequence to the first representative it matches at or above
+the threshold, and the first member of each cluster becomes that cluster's sole representative. Later
+members are never compared with one another, so the result depends on input order. Measured across the
+study's 210 target-positive sequences at an .80 threshold, the procedure returns 67 clusters in file
+order and 65 with the same sequences reversed. A property test asserts that difference, so the behavior is
+documented rather than discovered. Users requiring order independence should use a dedicated clustering
+tool such as MMseqs2 (Steinegger &amp; Söding, 2017); the function exists to reproduce published
+counts.</p>
+
+<h3>Anti-Conservative Partial Correlation</h3>
+
+<p>Described in the Method section. Reproduced for fidelity, with a correctly specified alternative
+provided alongside it.</p>
+
+<h2>Limitations</h2>
+
+<p>The library is not a predictor, and the evidence for that statement is in Table 4. &Delta;PLL is a
+statement about how typical a sequence appears to a language model. The hypothesis that adapting a
+protein language model to a target's known binders causes its pseudo-likelihood to track affinity is the
+hypothesis the originating study pre-registered and tested, and it failed, with the matched control
+outperforming the adapted arm. Nothing in this package should be used to select candidates for
+synthesis.</p>
+
+<p>The construction requires a bijection between positions and residues, so only one-token-per-residue
+vocabularies are supported; sub-word tokenizers are rejected at construction, and autoregressive protein
+language models are out of scope entirely, because they possess a proper likelihood and do not require
+this estimator. Kauf and Ivanova (2023) identify an inflation in standard pseudo-log-likelihood scoring
+arising from within-word token dependencies. That critique largely does not apply here, precisely because
+the one-token-per-residue contract renders every word a single token; it would apply immediately to any
+tokenizer violating the contract, which is a further reason the contract is enforced rather than
+assumed.</p>
+
+<p>Cost is linear in sequence length. Scoring <i>L</i> residues requires <i>L</i> masked forward passes,
+which is one batched pass for an antibody variable domain and is not for a 2,000-residue protein.</p>
+
+<p>The statistics provided are a specific set rather than a toolkit, comprising the tests the originating
+study required. There is no multiple-comparison machinery, no mixed-effects model, and no Bayesian
+alternative. Investigators with a different design should supply their own statistics and use this
+library only for the measurement.</p>
+
+<p>The validation rests on one study, one model family, and one assay. Everything reported in Table 4 was
+measured with nanoBERT on a single 20-variant ladder whose affinities are apparent dissociation constants
+from cell-surface flow cytometry. The envelope reported in Figure 1 is the envelope of that configuration.
+Whether it shifts for a different model, a different fold, or a cleaner assay is an open question, and it
+is the single most useful observation an external user could contribute. Comparable work on nanobody
+benchmarking (Zhang &amp; Tsuda, 2025) provides task suites against which such a comparison could be
+organized.</p>
+
+<p>The anchor census was measured on a single dataset: an immunized-alpaca library raised against one
+antigen. The framework-4 variation it exhibits may not represent other repertoires, and the relaxed
+anchor's alternative motif is camelid-specific by construction. Finally, the exact-numbering tier carries
+a non-commercial license restriction, and the originating study is not public, so an external user cannot
+presently execute tiers 0 through 3; tier 4, which requires nothing, is the portion of the suite that
+travels.</p>
+
+<h2>Availability</h2>
+
+<p>PLMGauge version 0.1.0 is available at <span class="mono">https://github.com/y3434/plmgauge</span>
+under the MIT license (Ali, 2026b). It is a pure-Python package comprising eight modules and a seven-file
+test package, 4,824 lines in total. The only hard dependencies are NumPy, pandas, and SciPy; everything
+heavier is an optional extra with a lazy import.</p>
+
+<pre>pip install plmgauge
+pip install "plmgauge[torch]"       # forward passes
+pip install "plmgauge[alignment]"   # gapped identity
+pip install "plmgauge[numbering]"   # exact numbering (non-commercial)</pre>
+
+<pre>from plmgauge import MaskedLMScorer, score_variants
+
+scorer = MaskedLMScorer.from_pretrained("NaturalAntibody/nanoBERT", max_len=160)
+rows = score_variants(scorer, parent=parent_seq,
+                      variants={"A1": seq1, "A2": seq2},
+                      single_position=True)</pre>
+
+<h2>Conclusion</h2>
+
+<p>The masked-marginal pseudo-log-likelihood is a well-specified quantity with a short definition and a
+long tail of ways to compute it slightly wrong. PLMGauge is an attempt to write that definition down once
+with its failure modes named: a required length limit because truncation returns a plausible wrong value;
+typed exceptions because assertions vanish under optimization; computed floors because a probability below
+its own floor is an artifact; an attrition census because a filter that has not been measured is a filter
+that is not understood; and an interface that refuses to emit the column that would permit a reader to
+mistake a measurement for a prediction.</p>
+
+<p>The library's own validation is a negative result. The adaptation it was constructed to evaluate lost
+to its matched control, and the harness is what established that, under a floor committed before the data
+were observed, which on the confirmatory run withdrew a difference that a probability of .037 would have
+granted. That is the strongest available argument for the separation this article describes. An instrument
+that can only confirm is not an instrument.</p>
+
+</div>
+
+<!-- ============================ REFERENCES ============================ -->
+<div class="newpage refs">
+<h1>References</h1>
+
+<p>Ali, Y. (2026a). <i>De novo design of transferrin-receptor-binding VHH antibodies via
+parameter-efficient fine-tuning</i> [Unpublished manuscript].</p>
+
+<p>Ali, Y. (2026b). <i>PLMGauge</i> (Version 0.1.0) [Computer software].
+https://github.com/y3434/plmgauge</p>
+
+<p>Cock, P. J. A., Antao, T., Chang, J. T., Chapman, B. A., Cox, C. J., Dalke, A., Friedberg, I.,
+Hamelryck, T., Kauff, F., Wilczynski, B., &amp; de Hoon, M. J. L. (2009). Biopython: Freely available
+Python tools for computational molecular biology and bioinformatics. <i>Bioinformatics, 25</i>(11),
+1422&ndash;1423.</p>
+
+<p>Deszyński, P., Młokosiewicz, J., Volanakis, A., Jaszczyszyn, I., Castellana, N., Bonissone, S.,
+Ganesan, R., &amp; Krawczyk, K. (2022). INDI: Integrated nanobody database for immunoinformatics.
+<i>Nucleic Acids Research, 50</i>(D1), D1273&ndash;D1281.</p>
+
+<p>Devlin, J., Chang, M.-W., Lee, K., &amp; Toutanova, K. (2019). BERT: Pre-training of deep bidirectional
+transformers for language understanding. In <i>Proceedings of the 2019 Conference of the North American
+Chapter of the Association for Computational Linguistics</i> (pp. 4171&ndash;4186).</p>
+
+<p>Dudzic, P., Chomicz, D., Kończak, J., Satława, T., Janusz, B., Jaszczyszyn, I., Wróbel, S., &amp;
+Krawczyk, K. (2024). RIOT&mdash;Rapid Immunoglobulin Overview Tool&mdash;Annotation of nucleotide and amino
+acid immunoglobulin sequences using an open germline database. <i>Briefings in Bioinformatics</i>.
+https://doi.org/10.1093/bib/bbae632</p>
+
+<p>Dunbar, J., &amp; Deane, C. M. (2016). ANARCI: Antigen receptor numbering and receptor classification.
+<i>Bioinformatics, 32</i>(2), 298&ndash;300.</p>
+
+<p>Hadsund, J. T., Satława, T., Janusz, B., Shan, L., Zhou, L., Röttger, R., &amp; Krawczyk, K. (2024).
+nanoBERT: A deep learning model for gene agnostic navigation of the nanobody mutational space.
+<i>Bioinformatics Advances, 4</i>(1), vbae033. https://doi.org/10.1093/bioadv/vbae033</p>
+
+<p>Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D.,
+Wieser, E., Taylor, J., Berg, S., Smith, N. J., Kern, R., Picus, M., Hoyer, S., van Kerkwijk, M. H.,
+Brett, M., Haldane, A., del Río, J. F., Wiebe, M., Peterson, P., … Oliphant, T. E. (2020). Array
+programming with NumPy. <i>Nature, 585</i>, 357&ndash;362.</p>
+
+<p>Henikoff, S., &amp; Henikoff, J. G. (1992). Amino acid substitution matrices from protein blocks.
+<i>Proceedings of the National Academy of Sciences, 89</i>(22), 10915&ndash;10919.</p>
+
+<p>Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., &amp; Chen, W. (2022).
+LoRA: Low-rank adaptation of large language models. In <i>International Conference on Learning
+Representations</i>. https://arxiv.org/abs/2106.09685</p>
+
+<p>Kauf, C., &amp; Ivanova, A. (2023). A better way to do masked language model scoring. In
+<i>Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics</i>.
+https://arxiv.org/abs/2305.10588</p>
+
+<p>Lefranc, M.-P., Pommié, C., Ruiz, M., Giudicelli, V., Foulquier, E., Truong, L., Thouvenin-Contet, V.,
+&amp; Lefranc, G. (2003). IMGT unique numbering for immunoglobulin and T cell receptor variable domains
+and Ig superfamily V-like domains. <i>Developmental and Comparative Immunology, 27</i>(1), 55&ndash;77.</p>
+
+<p>Meier, J., Rao, R., Verkuil, R., Liu, J., Sercu, T., &amp; Rives, A. (2021). Language models enable
+zero-shot prediction of the effects of mutations on protein function. In <i>Advances in Neural
+Information Processing Systems</i> (Vol. 34).</p>
+
+<p>Salazar, J., Liang, D., Nguyen, T. Q., &amp; Kirchhoff, K. (2020). Masked language model scoring. In
+<i>Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics</i>
+(pp. 2699&ndash;2712). https://aclanthology.org/2020.acl-main.240</p>
+
+<p>Steinegger, M., &amp; Söding, J. (2017). MMseqs2 enables sensitive protein sequence searching for the
+analysis of massive data sets. <i>Nature Biotechnology, 35</i>, 1026&ndash;1028.</p>
+
+<p>Tsuruta, H., Yamazaki, H., Maeda, R., Tamura, R., Wei, J. N., Mariet, Z., Phung, P., Blundell, R.,
+Dreyer, F. A., Bent, A., &amp; Sato, T. (2023). <i>AVIDa-hIL6: A large-scale VHH dataset produced from an
+immunized alpaca for predicting antigen-antibody interactions</i>. https://arxiv.org/abs/2306.03329</p>
+
+<p>Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E.,
+Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J.,
+Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., … Vázquez-Baeza, Y. (2020). SciPy 1.0:
+Fundamental algorithms for scientific computing in Python. <i>Nature Methods, 17</i>, 261&ndash;272.</p>
+
+<p>Wolf, T., Debut, L., Sanh, V., Chaumond, J., Delangue, C., Moi, A., Cistac, P., Rault, T., Louf, R.,
+Funtowicz, M., Davison, J., Shleifer, S., von Platen, P., Ma, C., Jernite, Y., Plu, J., Xu, C., Le Scao,
+T., Gugger, S., … Rush, A. M. (2020). Transformers: State-of-the-art natural language processing. In
+<i>Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System
+Demonstrations</i> (pp. 38&ndash;45).</p>
+
+<p>Zhang, Y., &amp; Tsuda, K. (2025). <i>NbBench: Benchmarking language models for comprehensive nanobody
+tasks</i>. https://arxiv.org/abs/2505.02022</p>
+
+<p class="tnote" style="margin-top:1.2em;"><i>Note.</i> Entries were drawn from the originating project's
+source matrix and verified against publisher or repository records where a digital object identifier is
+given. Author lists, volume numbers, and page ranges for the remaining entries were reconstructed and
+should be confirmed against the publisher record before formal submission.</p>
+</div>
+
+<!-- ============================= APPENDIX A =========================== -->
+<div class="newpage">
+<h1>Appendix A</h1>
+<h1>Public Application Programming Interface</h1>
+
+<div class="tbl">
+<p class="tnum">Table A1</p>
+<p class="ttitle">The 38 Public Symbols of PLMGauge, by Module</p>
+<table>
+<thead><tr><th>Module</th><th>Symbols</th></tr></thead>
+<tbody>
+<tr><td>model</td><td class="mono">MaskedLMScorer, TokenizerSpec, probe_spaced, describe_tokenizer, residue_token_ids</td></tr>
+<tr><td>scoring</td><td class="mono">sequence_logprobs, pll, pseudo_perplexity, mean_pseudo_perplexity, delta_pll, score_variants, single_substitution</td></tr>
+<tr><td>identity</td><td class="mono">positional_identity, window_identity, GappedIdentity, greedy_clusters, max_identity_to_pool, IdentityReport</td></tr>
+<tr><td>stats</td><td class="mono">group_rho, wilcoxon_floor, permutation_p, partial_spearman, partial_spearman_corrected, noise_floor, paired_bootstrap_delta, BootstrapResult</td></tr>
+<tr><td>cdr3</td><td class="mono">extract_cdr3, extract_cdr3_batch, CDR3Result, attrition_census</td></tr>
+<tr><td>errors</td><td class="mono">PLMGaugeError, TruncatedSequenceError, TokenizerContractError, UnknownResidueError, AlignmentUnavailableError, NumberingUnavailableError, CDR3ExtractionError</td></tr>
+<tr><td>masking</td><td>Not re-exported. The corruption and batching helpers are importable explicitly; they exist so that the originating study's training-time corruption can be verified, not so that anyone trains with them.</td></tr>
+</tbody>
+</table>
+<p class="tnote"><i>Note.</i> No symbol names a prediction, a ranking, or a binder.</p>
+</div>
+</div>
+
+<!-- ============================= APPENDIX B =========================== -->
+<div class="newpage">
+<h1>Appendix B</h1>
+<h1>Reproduction Constants</h1>
+
+<div class="tbl">
+<p class="tnum">Table B1</p>
+<p class="ttitle">Quantities That Reproduce Exactly and Quantities That Do Not</p>
+<table>
+<thead><tr><th>Quantity</th><th>Status</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Spearman's &rho;</td><td>Bit-exact</td><td>Rational function of integer ranks</td></tr>
+<tr><td>Spearman's <i class="stat">p</i></td><td>Tolerance</td><td>Reference distribution shifts between SciPy releases</td></tr>
+<tr><td>&Delta;PLL from PLL</td><td>Bit-exact</td><td>Subtraction, never re-derived; 0 mismatches in 420 rows</td></tr>
+<tr><td>Single-position marginal</td><td>Single-precision exact</td><td>Read from single-precision log-softmax rows</td></tr>
+<tr><td>PLL</td><td>Double precision</td><td>Accumulated in double precision by design</td></tr>
+<tr><td>Signed-rank floor at <i class="stat">n</i> = 10</td><td>.001953125</td><td>2 / 2<sup>10</sup>, computed rather than quoted</td></tr>
+<tr><td>Permutation probability</td><td>Tolerance</td><td>Depends on the generator across NumPy versions</td></tr>
+<tr><td>Partial correlation</td><td>Tolerance, both outputs</td><td>Least-squares routine depends on the linear-algebra build</td></tr>
+<tr><td>Paired bootstrap</td><td>Tolerance, both outputs</td><td>Resampling loop</td></tr>
+<tr><td>Cluster counts</td><td>Order-dependent</td><td>67 in file order, 65 reversed</td></tr>
+</tbody>
+</table>
+<p class="tnote"><i>Note.</i> A further hazard merits recording. Reading the originating study's released
+comma-separated output with the default floating-point parser does not round-trip the published values;
+the parser returns &minus;0.4035087719298245 where the file contains &minus;0.40350877192982454. Every
+golden-fixture read in the validation suite requests round-trip precision explicitly. A bit-exactness
+claim that was never in fact comparing the published bits is a common and silent way for a reproduction
+test to pass vacuously.</p>
+</div>
+</div>
+
+</body>
+</html>
