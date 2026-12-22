@@ -186,13 +186,38 @@ def nb(notebook_source):
     return ns
 
 
+# A 22-residue SYNTHETIC FR1 and its single-substitution variant, for the near-identical
+# 22-mer case in the identity comparisons below.  Both are prefixes of the synthetic VHH
+# scaffold in ``test_tier4_properties.py`` (``SYNTHETIC_VHH``): the ``_R`` form is that
+# scaffold's own FR1, and the ``_K`` form differs from it only at the conserved FR1
+# position-19 K/R polymorphism.  They agree at 21 of 22 positions, which is the only
+# property these cases rely on -- every test here feeds the *same* input to the library
+# and to the lifted notebook cell and compares the two, so the sequence is an input,
+# never the thing under test.
+#
+# They are synthetic for a licensing reason.  These two cases originally used the first
+# 22 residues of VHH A (SEQ ID NO: 4) and of VHH B (SEQ ID NO: 8) of US 12,152,317 B2 --
+# deliberately not reproduced here, because quoting a claimed fragment in a comment
+# inlines it just as surely as assigning it to a name.  Such a prefix looks like generic
+# germline framework and is not: measured, those two fragments occur in 20 and in 7 of
+# the 29 rows of ``data/external/vecthorus_us12152317_tfr1_vhh.csv``, and in 0 of the
+# 573,891 rows of ``data/raw/avida/AVIDa-hIL6.csv``.  A1-A19 are single-substitution
+# variants of A, so such a prefix tracks the patent family and nothing else.
+# ``maskmarginal`` ships under MIT, which would purport to grant rights over any claimed
+# sequence inlined in it; see the ``licence_note`` column of that CSV.  The two
+# replacements below occur in 0 of its 29 rows.
+#
+# DO NOT "fix" these by pasting a real or published sequence back in.
+SYNTHETIC_FR1_K = "QVQLQESGGGLVQAGGSLKLSC"
+SYNTHETIC_FR1_R = "QVQLQESGGGLVQAGGSLRLSC"
+
 SEQ_PAIRS = [
     ("QVQLVESGGG", "QVQLVESGGG"),
     ("QVQLVESGGG", "QVQLVESGGA"),
     ("AAAA", "XAAAA"),
     ("AAAA", "AAAAX"),
     ("ACDEFGHIKL", "ACDEFGHIK"),
-    ("EVQLVESGGGVVQPGGSLKLSC", "EVQLVESGGGVVQPGGSLRLSC"),
+    (SYNTHETIC_FR1_K, SYNTHETIC_FR1_R),
     ("MKYLLPTAAAGLLLLAAQPAMA", "QVQLQESGGGLVQAGGSLRLSC"),
     ("A", "A"),
     ("A", "AAAAAAAAAA"),
@@ -320,7 +345,7 @@ def test_gapped_identity_bitwise(notebook_source, require_biopython):
 
     gi = GappedIdentity()
     pairs = [
-        ("EVQLVESGGGVVQPGGSLKLSC", "EVQLVESGGGVVQPGGSLRLSC"),
+        (SYNTHETIC_FR1_K, SYNTHETIC_FR1_R),
         ("QVQLQESGGGLVQAGGSLRLSC", "QVQLQESGGGLVQAGGSLRLS"),
         ("ACDEFGHIKLMNPQRSTVWY", "ACDEFGHIKLMNPQRSTVW"),
         ("AAAAAAAAAA", "AAAAAAAAAAA"),
