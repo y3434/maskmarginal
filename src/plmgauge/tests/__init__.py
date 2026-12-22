@@ -1,4 +1,4 @@
-"""Tests for :mod:`maskmarginal`, in five tiers.
+"""Tests for :mod:`plmgauge`, in five tiers.
 
 * **Tier 0** -- source-level extraction proof.  Lifts each function's source straight out
   of the study's notebook generator, execs it, and asserts bitwise equality against the

@@ -40,7 +40,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from maskmarginal import (
+from plmgauge import (
     group_rho,
     noise_floor,
     paired_bootstrap_delta,
@@ -361,13 +361,13 @@ def test_paired_bootstrap_delta_runs_and_brackets_the_point_estimate(golden_delt
 
 
 def test_study_outcome_is_what_the_package_docstring_says(run_config):
-    """The framing in ``maskmarginal.__doc__`` matches the run config it describes.
+    """The framing in ``plmgauge.__doc__`` matches the run config it describes.
 
     The package docstring tells users this approach *failed*, with numbers.  If the
     fixture ever disagreed with those numbers, the docstring would be a false claim --
     which for this package is the most important kind of bug.
     """
-    import maskmarginal
+    import plmgauge
 
     rho = run_config["rho"]
     b, c, a = rho["B_mean_over_seeds"], rho["C_mean_over_seeds"], rho["A"]
@@ -377,7 +377,7 @@ def test_study_outcome_is_what_the_package_docstring_says(run_config):
         f"the run config now says arm B ({b}) beat arm C ({c}); the package docstring "
         f"says the opposite"
     )
-    doc = maskmarginal.__doc__ or ""
+    doc = plmgauge.__doc__ or ""
     assert "does not predict binding" in doc
     assert "WORSE than the control" in doc
     for val in (f"{b:.3f}", f"{c:.3f}", f"{a:.3f}"):

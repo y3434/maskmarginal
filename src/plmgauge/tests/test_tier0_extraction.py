@@ -40,15 +40,15 @@ import re
 import numpy as np
 import pytest
 
-from maskmarginal import (
+from plmgauge import (
     greedy_clusters,
     permutation_p,
     positional_identity,
     wilcoxon_floor,
     window_identity,
 )
-from maskmarginal.identity import _as_u8
-from maskmarginal.stats import partial_spearman
+from plmgauge.identity import _as_u8
+from plmgauge.stats import partial_spearman
 
 pytestmark = pytest.mark.tier0
 
@@ -203,7 +203,7 @@ def nb(notebook_source):
 # the 29 rows of ``data/external/vecthorus_us12152317_tfr1_vhh.csv``, and in 0 of the
 # 573,891 rows of ``data/raw/avida/AVIDa-hIL6.csv``.  A1-A19 are single-substitution
 # variants of A, so such a prefix tracks the patent family and nothing else.
-# ``maskmarginal`` ships under MIT, which would purport to grant rights over any claimed
+# ``plmgauge`` ships under MIT, which would purport to grant rights over any claimed
 # sequence inlined in it; see the ``licence_note`` column of that CSV.  The two
 # replacements below occur in 0 of its 29 rows.
 #
@@ -296,7 +296,7 @@ def test_group_rho_bitwise(nb, strict_skip):
     """``group_rho`` == the notebook's ``rho_of``, on a frame shaped like the study's."""
     import pandas as pd
 
-    from maskmarginal import group_rho
+    from plmgauge import group_rho
 
     rng = np.random.default_rng(7)
     frame = pd.DataFrame(
@@ -331,7 +331,7 @@ def test_gapped_identity_bitwise(notebook_source, require_biopython):
     from Bio import Align
     from Bio.Align import substitution_matrices
 
-    from maskmarginal import GappedIdentity
+    from plmgauge import GappedIdentity
 
     al = Align.PairwiseAligner()
     al.substitution_matrix = substitution_matrices.load("BLOSUM62")
@@ -368,7 +368,7 @@ def test_mask_batch_bitwise(notebook_source, require_torch):
     """
     import torch
 
-    from maskmarginal.masking import mask_batch
+    from plmgauge.masking import mask_batch
 
     class _Tok:
         """A minimal stand-in: ``mask_batch`` touches only these three things."""
@@ -410,7 +410,7 @@ def test_iter_batches_bitwise(notebook_source, require_torch):
     """``iter_batches`` yields the notebook's ``make_batches`` batches, byte for byte."""
     import torch
 
-    from maskmarginal.masking import iter_batches
+    from plmgauge.masking import iter_batches
 
     class _Tok:
         def __call__(self, texts, return_tensors=None, padding=None, truncation=None,

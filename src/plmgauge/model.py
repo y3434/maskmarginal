@@ -11,7 +11,7 @@ masked-LM plus its tokenizer, provided the tokenizer emits exactly one token per
 residue; that contract is checked, not assumed.
 
 ``transformers`` and ``torch`` are imported lazily, inside the functions that need
-them, so that ``import maskmarginal`` works in an environment that has neither (the
+them, so that ``import plmgauge`` works in an environment that has neither (the
 identity, statistics and CDR-H3 code does not need a model).
 """
 
@@ -47,7 +47,7 @@ def probe_spaced(tokenizer: Any, probe: str = DEFAULT_PROBE) -> bool:
 
     This is a heuristic, not a guarantee.  It is only ever a *suggestion* for
     :class:`TokenizerSpec`, whose constructor then verifies the round trip and
-    raises :class:`~maskmarginal.errors.TokenizerContractError` if the guess was
+    raises :class:`~plmgauge.errors.TokenizerContractError` if the guess was
     wrong.  A tie goes to raw, because ``<`` is strict -- same as the study.
     """
     n_raw = len(tokenizer(probe)["input_ids"])
@@ -69,7 +69,7 @@ class TokenizerSpec:
         truncate somebody else's protein.  Truncation is the one failure mode of this
         harness that produces a wrong number rather than an error, so the caller must
         state the limit and own it.  See
-        :class:`~maskmarginal.errors.TruncatedSequenceError`.
+        :class:`~plmgauge.errors.TruncatedSequenceError`.
     spaced:
         Whether to space-join residues before tokenizing.  ``None`` (the default)
         runs :func:`probe_spaced` to decide.
@@ -243,7 +243,7 @@ class MaskedLMScorer:
         Any ``AutoModelForMaskedLM``-like object.  A PEFT-wrapped model works; note
         that PEFT proxies ``.config`` through to its base model, which is why nothing
         here reads ``model.config.vocab_size`` (see
-        :func:`maskmarginal.scoring.sequence_logprobs`).
+        :func:`plmgauge.scoring.sequence_logprobs`).
     tokenizer_spec:
         A :class:`TokenizerSpec`, or a bare tokenizer together with ``max_len``.
     max_len:

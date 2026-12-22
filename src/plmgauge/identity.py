@@ -52,8 +52,12 @@ def positional_identity(a: str, b: str) -> float:
 
     1. **Frameshift blindness.** Positions are compared at the same index in both
        sequences, so a single inserted or deleted residue throws every position after
-       it out of register. ``positional_identity("AAAA", "XAAAA")`` is ``0.0``, not
-       ``0.8``: the sequences share four of five residues but no *index*.
+       it out of register. ``positional_identity("ACDEACDEACDE", "XACDEACDEACDE")`` is
+       ``0.0``: the shorter sequence is contained in the longer one verbatim, at offset
+       one, and they share no *index*.  (A homopolymer is the wrong demonstration here:
+       ``positional_identity("AAAA", "XAAAA")`` is ``0.6``, because a shifted ``A``
+       still lands on an ``A``.  The deflation is a property of the shift, not of the
+       residues.)
     2. **``max(len)`` denominator.** Matches are counted over ``min(len(a), len(b))``
        positions but divided by ``max(len(a), len(b))``, so a length difference is
        charged as mismatch even where the residues agree.
@@ -122,7 +126,7 @@ class GappedIdentity:
     library that silently installs packages into the caller's environment is a library
     that cannot be trusted in one.  Install the extra instead::
 
-        pip install maskmarginal[alignment]
+        pip install plmgauge[alignment]
 
     Parameters default to the study's values, and are exposed so a different scoring
     regime can be stated rather than hard-coded.
@@ -171,7 +175,7 @@ class GappedIdentity:
             except ImportError as exc:  # pragma: no cover - depends on environment
                 raise AlignmentUnavailableError(
                     "GappedIdentity needs Biopython. Install the extra: "
-                    "pip install maskmarginal[alignment]"
+                    "pip install plmgauge[alignment]"
                 ) from exc
             al = Align.PairwiseAligner()
             al.substitution_matrix = substitution_matrices.load(self.substitution_matrix)

@@ -19,7 +19,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from maskmarginal import (
+from plmgauge import (
     GappedIdentity,
     greedy_clusters,
     max_identity_to_pool,
@@ -163,7 +163,7 @@ def test_published_max_identity_stays_below_the_leak_threshold(
 def test_gapped_exceeds_ungapped_on_the_study_pairs(
     ladder_frame, study_pools, require_biopython
 ):
-    """The deflation documented in :mod:`maskmarginal.identity`, re-measured.
+    """The deflation documented in :mod:`plmgauge.identity`, re-measured.
 
     Over a sample of the study's own leakage pairs the gapped measure is **never** below
     the positional one.  That one-sidedness is what makes the ungapped measures safe for

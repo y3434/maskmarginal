@@ -45,8 +45,8 @@ it is also the **anchor disambiguator**.  ``re.search`` finds the *leftmost* mat
 the leftmost cysteine in a V domain is the framework-1 cysteine (IMGT 23), roughly 91
 residues upstream of FR4.  The ``35`` is what stops the match starting there.
 
-Measured: simply removing the cap changes the captured loop on **99.68%** of sequences
-(33,115 of 33,221 where both fire) -- it silently returns the whole FR1-to-FR4 span.
+Measured: simply removing the cap changes the captured loop on **99.67%** of sequences
+(34,120 of 34,233 where both fire) -- it silently returns the whole FR1-to-FR4 span.
 Raising it degrades gradually, because 119 heavily truncated sequences have their FR1
 cysteine within 44 residues of FR4::
 
@@ -63,7 +63,7 @@ Three tiers, selected by ``method``:
 
 1. ``"riot_na"`` -- exact IMGT numbering via the optional :mod:`riot_na` package.
    Lazily imported.  ``riot_na`` is **non-commercial-licensed**, which is why it is an
-   optional extra and not a dependency; see :mod:`maskmarginal.errors`.
+   optional extra and not a dependency; see :mod:`plmgauge.errors`.
 2. ``"regex"`` -- the labelled heuristic, with three fixes that **cannot change the
    definition**:
 
@@ -146,7 +146,7 @@ def _relaxed_cdr3_re(max_loop: int | None) -> re.Pattern:
     """Build the relaxed extractor at a given cap.  ``None`` removes the cap entirely.
 
     Removing the cap is permitted but is almost never what you want -- see the module
-    docstring; it changes the captured loop on 99.68% of sequences.
+    docstring; it changes the captured loop on 99.67% of sequences.
     """
     if max_loop is None:
         quant = f"{{{MIN_LOOP},}}?"
@@ -269,7 +269,7 @@ def _get_riot() -> Any:
     if _RIOT_TRIED:
         raise NumberingUnavailableError(
             "riot_na is not installed. Install the extra: "
-            "pip install maskmarginal[numbering]  (note: riot_na is NON-COMMERCIAL "
+            "pip install plmgauge[numbering]  (note: riot_na is NON-COMMERCIAL "
             "licensed, which is why it is not a dependency)"
         )
     _RIOT_TRIED = True
@@ -278,7 +278,7 @@ def _get_riot() -> Any:
     except ImportError as exc:
         raise NumberingUnavailableError(
             "riot_na is not installed. Install the extra: "
-            "pip install maskmarginal[numbering]  (note: riot_na is NON-COMMERCIAL "
+            "pip install plmgauge[numbering]  (note: riot_na is NON-COMMERCIAL "
             "licensed, which is why it is not a dependency)"
         ) from exc
     _RIOT = create_riot_aa()
@@ -406,7 +406,7 @@ def extract_cdr3(
         in the result; do not rely on the scheme name alone as provenance.
     on_failure:
         ``"flag"`` (default) -- return a result with ``loop=None`` and a ``reason``;
-        ``"raise"`` -- raise :class:`~maskmarginal.errors.CDR3ExtractionError`;
+        ``"raise"`` -- raise :class:`~plmgauge.errors.CDR3ExtractionError`;
         ``"drop"`` -- same as ``"flag"`` here (one sequence cannot be dropped); it is
         :func:`extract_cdr3_batch` that drops.
     relaxed_anchor:
@@ -427,7 +427,7 @@ def extract_cdr3(
     and a canonical ``WGQGTQVTVSS`` FR4 -- with a made-up CDR-H3 that spells
     ``SYNTHETIC``, so the loop that comes back says what it is.  It is synthetic for a
     licensing reason: the anti-TfR1 VHH this package was developed against is claimed
-    subject matter of US 12,152,317 B2, and ``maskmarginal`` ships under MIT, which
+    subject matter of US 12,152,317 B2, and ``plmgauge`` ships under MIT, which
     would purport to grant rights over any sequence inlined in it.  **Do not replace
     this example with a real or published sequence.**
 

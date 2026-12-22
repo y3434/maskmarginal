@@ -2,8 +2,8 @@
 
 These are the invariants the library promises, several of them pinning behaviour that is
 *surprising* so that it is documented rather than discovered: the frameshift blindness of
-:func:`~maskmarginal.positional_identity`, the order dependence of
-:func:`~maskmarginal.greedy_clusters`, and the exact truncation boundary.
+:func:`~plmgauge.positional_identity`, the order dependence of
+:func:`~plmgauge.greedy_clusters`, and the exact truncation boundary.
 
 The scoring properties use a tiny fake model rather than a real checkpoint, so this tier
 runs offline.  A fake is adequate here because the properties under test are about the
@@ -15,7 +15,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from maskmarginal import (
+from plmgauge import (
     MaskedLMScorer,
     TokenizerSpec,
     TruncatedSequenceError,
@@ -49,7 +49,7 @@ def test_positional_identity_is_frameshift_blind():
     7.2% here.
 
     This assertion exists so that nobody "fixes"
-    :func:`~maskmarginal.positional_identity`.  The study's published cluster counts and
+    :func:`~plmgauge.positional_identity`.  The study's published cluster counts and
     component counts were computed with this behaviour; changing it changes them.  The
     error direction is deflation, which is the safe direction for a leakage guard -- it
     can miss a related pair, it cannot invent one.
@@ -310,7 +310,7 @@ def test_truncation_is_an_exception_not_an_assert():
     """
     import inspect
 
-    from maskmarginal import model, scoring
+    from plmgauge import model, scoring
 
     for mod in (scoring, model):
         src = inspect.getsource(mod)
@@ -338,7 +338,7 @@ def test_max_len_has_no_default():
 def test_tokenizer_contract_is_checked():
     """A tokenizer that is not one-token-per-residue is refused, not tolerated."""
     pytest.importorskip("torch")
-    from maskmarginal import TokenizerContractError
+    from plmgauge import TokenizerContractError
 
     class _BPE(_FakeTokenizer):
         def __call__(self, text, **kw):
@@ -442,7 +442,7 @@ def test_mask_batch_never_selects_a_special_id():
     """A special token is never chosen as a prediction target."""
     import torch
 
-    from maskmarginal.masking import mask_batch
+    from plmgauge.masking import mask_batch
 
     spec = _fake_spec()
     for seed in range(10):
@@ -462,7 +462,7 @@ def test_mask_batch_always_selects_at_least_one_target():
     """Even at ``prob=0``, where the sampled mask is empty, the fallback fires."""
     import torch
 
-    from maskmarginal.masking import mask_batch
+    from plmgauge.masking import mask_batch
 
     spec = _fake_spec()
     for seed in range(5):
@@ -474,7 +474,7 @@ def test_mask_batch_always_selects_at_least_one_target():
 def test_mask_batch_is_reproducible_under_a_seeded_generator():
     import torch
 
-    from maskmarginal.masking import mask_batch
+    from plmgauge.masking import mask_batch
 
     spec = _fake_spec()
     ids = torch.randint(5, 25, (3, 14), generator=torch.Generator().manual_seed(0))
@@ -494,7 +494,7 @@ def test_mask_batch_accepts_a_per_position_probability_tensor():
     """
     import torch
 
-    from maskmarginal.masking import mask_batch
+    from plmgauge.masking import mask_batch
 
     spec = _fake_spec()
     ids = torch.randint(5, 25, (2, 10), generator=torch.Generator().manual_seed(0))
@@ -517,7 +517,7 @@ def test_mask_batch_accepts_a_per_position_probability_tensor():
 # ``data/external/vecthorus_us12152317_tfr1_vhh.csv`` records the terms --
 # "granted US patent text, public record; sequences are claimed subject matter
 # of US12152317B2 and their inclusion here grants no licence - research/
-# benchmark use only".  ``maskmarginal`` ships under MIT, which would purport to
+# benchmark use only".  ``plmgauge`` ships under MIT, which would purport to
 # grant rights over any sequence inlined in it, so no claimed sequence may
 # appear anywhere in this package: not as a vendored fixture, not as a test
 # constant, and not as a docstring example.
@@ -662,7 +662,7 @@ def test_removing_the_cap_is_flagged_because_it_can_anchor_upstream():
 
 
 def test_on_failure_raise_and_flag():
-    from maskmarginal import CDR3ExtractionError
+    from plmgauge import CDR3ExtractionError
 
     assert extract_cdr3("GARBAGE", method="regex", on_failure="flag").loop is None
     with pytest.raises(CDR3ExtractionError):
@@ -673,7 +673,7 @@ def test_on_failure_raise_and_flag():
 
 def test_attrition_census_counts_refusals_and_tests_the_label_balance():
     """The census is the point: a filter you have not measured is one you do not understand."""
-    from maskmarginal import attrition_census
+    from plmgauge import attrition_census
 
     good = [SYNTHETIC_VHH] * 20
     bad = [SYNTHETIC_VHH.replace("WGQGTQVTVSS", "AAAAAAAAAAA")] * 20
@@ -698,7 +698,7 @@ def test_attrition_census_counts_refusals_and_tests_the_label_balance():
 
 def test_attrition_census_says_why_chi2_was_not_computed():
     """"Not computed" must never be mistakable for "not significant"."""
-    from maskmarginal import attrition_census
+    from plmgauge import attrition_census
 
     census = attrition_census([SYNTHETIC_VHH] * 5, [1] * 5, method="regex")
     assert census["chi2"]["computed"] is False
@@ -706,7 +706,7 @@ def test_attrition_census_says_why_chi2_was_not_computed():
 
 
 def test_extract_cdr3_batch_drop_actually_drops():
-    from maskmarginal import extract_cdr3_batch
+    from plmgauge import extract_cdr3_batch
 
     seqs = [SYNTHETIC_VHH, "GARBAGE", SYNTHETIC_VHH]
     assert len(extract_cdr3_batch(seqs, method="regex", on_failure="flag")) == 3

@@ -1,4 +1,4 @@
-"""Exceptions raised by :mod:`maskmarginal`.
+"""Exceptions raised by :mod:`plmgauge`.
 
 Every one of these replaces a bare ``assert`` in the originating study's notebook
 code.  ``assert`` is removed by ``python -O``.  In a notebook that is harmless: the
@@ -13,7 +13,7 @@ exception and a required ``max_len``.
 from __future__ import annotations
 
 __all__ = [
-    "MaskMarginalError",
+    "PLMGaugeError",
     "TruncatedSequenceError",
     "TokenizerContractError",
     "UnknownResidueError",
@@ -23,11 +23,11 @@ __all__ = [
 ]
 
 
-class MaskMarginalError(Exception):
+class PLMGaugeError(Exception):
     """Base class for every error this package raises."""
 
 
-class TruncatedSequenceError(MaskMarginalError):
+class TruncatedSequenceError(PLMGaugeError):
     """A sequence did not survive tokenisation at the configured ``max_len``.
 
     Raised instead of returning a plausible-looking score for a sequence whose tail
@@ -48,7 +48,7 @@ class TruncatedSequenceError(MaskMarginalError):
         )
 
 
-class TokenizerContractError(MaskMarginalError):
+class TokenizerContractError(PLMGaugeError):
     """The tokenizer does not emit exactly one token per residue plus two specials.
 
     Every quantity in this package assumes a one-token-per-residue vocabulary, because
@@ -57,26 +57,26 @@ class TokenizerContractError(MaskMarginalError):
     """
 
 
-class UnknownResidueError(MaskMarginalError):
+class UnknownResidueError(PLMGaugeError):
     """A residue has no single-token id in this vocabulary (or maps to ``unk``)."""
 
 
-class AlignmentUnavailableError(MaskMarginalError):
+class AlignmentUnavailableError(PLMGaugeError):
     """Biopython is required for gapped alignment and is not installed.
 
-    Install the extra: ``pip install maskmarginal[alignment]``.
+    Install the extra: ``pip install plmgauge[alignment]``.
     """
 
 
-class NumberingUnavailableError(MaskMarginalError):
+class NumberingUnavailableError(PLMGaugeError):
     """``riot_na`` is required for exact numbering and is not installed.
 
-    Install the extra: ``pip install maskmarginal[numbering]``.  Note that ``riot_na``
+    Install the extra: ``pip install plmgauge[numbering]``.  Note that ``riot_na``
     carries a NON-COMMERCIAL licence; that is why it is not a hard dependency.
     """
 
 
-class CDR3ExtractionError(MaskMarginalError):
+class CDR3ExtractionError(PLMGaugeError):
     """CDR-H3 extraction failed and ``on_failure="raise"`` was requested."""
 
     def __init__(self, sequence: str, reason: str):

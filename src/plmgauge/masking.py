@@ -1,6 +1,6 @@
 """BERT-style corruption and batching -- **reproduction support only**.
 
-This module is deliberately **not re-exported** from :mod:`maskmarginal`.  It exists so
+This module is deliberately **not re-exported** from :mod:`plmgauge`.  It exists so
 that the study's training-time masking can be reproduced and verified, not because
 anybody should reach for it to train something.  The library's subject is the
 *measurement*: masked-marginal PLL and its statistics.  Training is out of scope, and
@@ -8,7 +8,7 @@ the study's ``train_arm`` is deliberately not shipped at all.
 
 Import it explicitly if you need it::
 
-    from maskmarginal.masking import mask_batch, iter_batches
+    from plmgauge.masking import mask_batch, iter_batches
 
 The only coverage these two functions can have is the tier-0 source-level extraction
 proof, which runs the notebook's own version against this one in the same process and
@@ -41,7 +41,7 @@ def mask_batch(ids: Any, prob: Any, gen: Any, spec: Any) -> tuple[Any, Any]:
         ``torch.Generator``.  Every random draw goes through it, so the corruption is
         reproducible for a seeded generator.
     spec:
-        A :class:`~maskmarginal.model.TokenizerSpec`, for ``special_ids``,
+        A :class:`~plmgauge.model.TokenizerSpec`, for ``special_ids``,
         ``mask_token_id`` and the vocabulary size.
 
     Returns

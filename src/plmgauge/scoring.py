@@ -56,7 +56,7 @@ def sequence_logprobs(
 
     Reproduces ``scripts/make_notebook_13.py:1114-1145`` (``seq_logprobs``), with the
     study's globals taken from *scorer*, and with its ``return None, None`` on
-    truncation replaced by :class:`~maskmarginal.errors.TruncatedSequenceError`.
+    truncation replaced by :class:`~plmgauge.errors.TruncatedSequenceError`.
 
     One batched forward pass per sequence when ``batch_size >= len(sequence)``.  The
     accumulation is vectorised deliberately: an earlier version in the study's notebook

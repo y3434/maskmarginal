@@ -29,7 +29,7 @@ What is asserted, and why
    identically across devices, so the values drift in the last few ULPs.  The tolerances
    below were **measured on a real run and then pinned** -- never guessed, and never
    loosened to make a failure go away.
-3. **Bit-exactness, opt-in.**  Set ``MASKMARGINAL_BITEXACT=1`` to additionally demand
+3. **Bit-exactness, opt-in.**  Set ``PLMGAUGE_BITEXACT=1`` to additionally demand
    bitwise equality.  Skipped otherwise, and it never gates CI: demanding it would make
    the suite fail on every machine that is not the study's Kaggle GPU, which is the
    opposite of a useful signal.
@@ -43,7 +43,7 @@ MEASURED DRIFT (CPU, torch 2.14.0+cpu, transformers 5.27.1, against the CUDA gol
     single_pos_marginal    2.384e-06       1.147e-04      3/20
 
 The ``single_pos_marginal`` drift is ~20x the ``pll`` drift because it is a difference of
-two **float32** log-softmax entries (see :mod:`maskmarginal.scoring` on dtypes), where
+two **float32** log-softmax entries (see :mod:`plmgauge.scoring` on dtypes), where
 ``pll`` is a mean of float64 values.  Its relative drift looks large only because the
 differences themselves are small.
 """
@@ -105,7 +105,7 @@ def arm_a(
     """
     import pandas as pd
 
-    from maskmarginal import MaskedLMScorer, score_variants
+    from plmgauge import MaskedLMScorer, score_variants
 
     # The run config must still describe the environment this test pins.
     assert run_config["model_id"] == MODEL_ID, (
@@ -220,7 +220,7 @@ def test_delta_pll_reconstructs_from_pll_by_subtraction(arm_a):
 
     Verified against all 420 golden rows at maximum absolute difference exactly ``0.0``;
     this checks the 20 arm-A rows as a standing regression on that property.  It is what
-    licenses :func:`maskmarginal.scoring.delta_pll` to subtract rather than re-derive.
+    licenses :func:`plmgauge.scoring.delta_pll` to subtract rather than re-derive.
     """
     pw = arm_a.set_index("vhh_name")["pll_want"]
     dw = arm_a.set_index("vhh_name")["delta_pll_want"]
@@ -236,7 +236,7 @@ def test_single_pos_marginal_is_float32_exact_in_golden(arm_a):
     """The golden ``single_pos_marginal`` values are float32-exact; ``pll`` is not.
 
     This is the fingerprint of the two load-bearing dtypes in
-    :func:`maskmarginal.scoring.sequence_logprobs` -- ``rows`` float32, ``out`` float64.
+    :func:`plmgauge.scoring.sequence_logprobs` -- ``rows`` float32, ``out`` float64.
     If somebody widened ``rows`` to float64, the published marginals would stop being
     float32-representable and this test would catch it.
     """
@@ -269,9 +269,9 @@ def test_n_positions_matches_sequence_length(arm_a, ladder_frame):
 
 
 @pytest.mark.skipif(
-    os.environ.get("MASKMARGINAL_BITEXACT", "") not in ("1", "true", "True"),
+    os.environ.get("PLMGAUGE_BITEXACT", "") not in ("1", "true", "True"),
     reason=(
-        "bit-exactness is opt-in: set MASKMARGINAL_BITEXACT=1. It only holds on the "
+        "bit-exactness is opt-in: set PLMGAUGE_BITEXACT=1. It only holds on the "
         "study's own CUDA environment (torch 2.11.0+cu130, transformers 4.57.6) and "
         "must never gate CI."
     ),

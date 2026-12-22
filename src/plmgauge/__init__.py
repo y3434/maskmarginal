@@ -1,4 +1,4 @@
-"""maskmarginal -- the masked-marginal DeltaPLL measurement harness from a
+"""plmgauge -- the masked-marginal DeltaPLL measurement harness from a
 pre-registered study.
 
 WHAT THIS IS
@@ -31,10 +31,16 @@ target-adapted arm ranked measured affinities *worse* than its matched control:
         arm C, matched control : rho = -0.456  (mean over 10 seeds)
         arm A, unadapted base  : rho = -0.327  (one deterministic model)
 
-    The adapted arm was WORSE than the control it was matched against, on every one of
-    the 10 seeds.  The confirmatory run of the same protocol returned
-    NO DETECTABLE DIFFERENCE, and the re-run above is labelled EXPLORATORY in its own
-    run config precisely because its motivation was post hoc.
+    The adapted arm was WORSE than the control it was matched against on 9 of the 10
+    seeds (seed 9 went the other way, by 0.0144).  The seed-level signed-rank p is
+    0.0039 against a computed floor of 0.0020, and the mean gap of 0.0677 clears the
+    seed noise floor of 0.0553 -- but the observation-level paired bootstrap CI,
+    [-0.053, +0.258], includes zero.  The two resamplings disagree, and the harness
+    reports both rather than quoting whichever is narrower.
+
+    The confirmatory run of the same protocol returned NO DETECTABLE DIFFERENCE, and
+    the re-run above is labelled EXPLORATORY in its own run config precisely because
+    its motivation was post hoc.
 
     Note what arm C was: a model adapted on general nanobodies, matched to arm B for
     size and CDR3-length distribution but carrying no information about the target.  It
@@ -59,7 +65,7 @@ DESIGN NOTES THAT WILL BITE YOU IF YOU IGNORE THEM
 * **``max_len`` is required and has no default.**  Truncation is this harness's one
   failure mode that yields a plausible wrong number instead of an error.  A default
   would silently truncate somebody else's protein.  A sequence that does not survive
-  tokenisation raises :class:`~maskmarginal.errors.TruncatedSequenceError` -- a real
+  tokenisation raises :class:`~plmgauge.errors.TruncatedSequenceError` -- a real
   exception, not an ``assert``, because ``assert`` vanishes under ``python -O``.
 * **Two dtypes are load-bearing.**  In :func:`sequence_logprobs`, ``out`` is float64 and
   ``rows`` is float32.  Do not widen ``rows``; the study's published single-position
@@ -79,26 +85,26 @@ DESIGN NOTES THAT WILL BITE YOU IF YOU IGNORE THEM
 
 SUBMODULES
 ----------
-* :mod:`maskmarginal.model` -- tokenizer contract and the scoring context.
-* :mod:`maskmarginal.scoring` -- PLL, pseudo-perplexity, DeltaPLL, variant scoring.
-* :mod:`maskmarginal.identity` -- the three identity measures, clustering, leakage guard.
-* :mod:`maskmarginal.stats` -- the study's statistics, reproduced faithfully.
-* :mod:`maskmarginal.cdr3` -- layered CDR-H3 extraction with an attrition census.
-* :mod:`maskmarginal.masking` -- BERT corruption and batching.  **Not re-exported**; it
+* :mod:`plmgauge.model` -- tokenizer contract and the scoring context.
+* :mod:`plmgauge.scoring` -- PLL, pseudo-perplexity, DeltaPLL, variant scoring.
+* :mod:`plmgauge.identity` -- the three identity measures, clustering, leakage guard.
+* :mod:`plmgauge.stats` -- the study's statistics, reproduced faithfully.
+* :mod:`plmgauge.cdr3` -- layered CDR-H3 extraction with an attrition census.
+* :mod:`plmgauge.masking` -- BERT corruption and batching.  **Not re-exported**; it
   is reproduction support, and training is out of scope.  The study's ``train_arm`` is
   deliberately not shipped: a library that fine-tunes a protein LM and ranks your
   candidates is the framing this package exists to refuse.
-* :mod:`maskmarginal.errors` -- the exceptions, each replacing a bare ``assert``.
+* :mod:`plmgauge.errors` -- the exceptions, each replacing a bare ``assert``.
 
 OPTIONAL EXTRAS
 ---------------
-``pip install maskmarginal[torch]``      -- transformers; needed for any forward pass.
-``pip install maskmarginal[alignment]``  -- biopython; needed for ``GappedIdentity``.
-``pip install maskmarginal[numbering]``  -- riot_na; needed for exact CDR-H3 numbering.
+``pip install plmgauge[torch]``      -- transformers; needed for any forward pass.
+``pip install plmgauge[alignment]``  -- biopython; needed for ``GappedIdentity``.
+``pip install plmgauge[numbering]``  -- riot_na; needed for exact CDR-H3 numbering.
                                             **riot_na is NON-COMMERCIAL licensed**,
                                             which is why it is not a dependency.
 
-All three are imported lazily, so ``import maskmarginal`` works without any of them.
+All three are imported lazily, so ``import plmgauge`` works without any of them.
 """
 
 from __future__ import annotations
@@ -109,7 +115,7 @@ from .cdr3 import CDR3Result, attrition_census, extract_cdr3, extract_cdr3_batch
 from .errors import (
     AlignmentUnavailableError,
     CDR3ExtractionError,
-    MaskMarginalError,
+    PLMGaugeError,
     NumberingUnavailableError,
     TokenizerContractError,
     TruncatedSequenceError,
@@ -188,7 +194,7 @@ __all__ = [
     "CDR3Result",
     "attrition_census",
     # errors
-    "MaskMarginalError",
+    "PLMGaugeError",
     "TruncatedSequenceError",
     "TokenizerContractError",
     "UnknownResidueError",

@@ -1,4 +1,4 @@
-# maskmarginal
+# PLMGauge
 
 A masked-marginal pseudo-log-likelihood (ΔPLL) measurement harness for protein
 language models, extracted from a pre-registered study of LoRA-adapted nanobody
@@ -35,15 +35,15 @@ Hand it any masked protein language model and a tokenizer, and it returns:
 ## Install
 
 ```bash
-pip install maskmarginal
+pip install plmgauge
 ```
 
 Extras, all optional:
 
 ```bash
-pip install "maskmarginal[torch]"       # transformers, for from_pretrained()
-pip install "maskmarginal[alignment]"   # biopython, for GappedIdentity
-pip install "maskmarginal[numbering]"   # riot_na, for exact IMGT CDR-H3
+pip install "plmgauge[torch]"       # transformers, for from_pretrained()
+pip install "plmgauge[alignment]"   # biopython, for GappedIdentity
+pip install "plmgauge[numbering]"   # riot_na, for exact IMGT CDR-H3
 ```
 
 > **Licence note on `[numbering]`.** `riot_na` is licensed for non-commercial
@@ -54,7 +54,7 @@ pip install "maskmarginal[numbering]"   # riot_na, for exact IMGT CDR-H3
 ## Quick start
 
 ```python
-from maskmarginal import MaskedLMScorer, pll, delta_pll, score_variants
+from plmgauge import MaskedLMScorer, pll, delta_pll, score_variants
 
 scorer = MaskedLMScorer.from_pretrained(
     "NaturalAntibody/nanoBERT",
@@ -149,6 +149,16 @@ sequences are claimed subject matter; their use in the originating study grants
 no licence, and redistributing them under MIT would purport to grant one.
 
 Tiers of the test suite that need no data — the property tests — run anywhere.
+
+## Paper
+
+`paper/plmgauge-paper.html` is a preprint describing the harness: the estimator and
+its conventions, the design decisions above with the reasoning spelled out, the
+statistics layer, the CDR-H3 attrition census, the validation against the originating
+study, and the known defects with their measurements. Build a PDF with
+`python paper/build_pdf.py` (needs `playwright`). The PDF is gitignored along with
+every other `*.pdf`, because that ignore rule exists to stop data files escaping and
+is not worth weakening for one document.
 
 ## Origin
 

@@ -92,9 +92,9 @@ def _find_repo_root() -> Path | None:
 
     Identified by containing both ``scripts/make_notebook_13.py`` and a
     ``results/affinity_ladder_*_CONVERGED/`` directory.  An explicit
-    ``MASKMARGINAL_FIXTURE_ROOT`` environment variable overrides the search.
+    ``PLMGAUGE_FIXTURE_ROOT`` environment variable overrides the search.
     """
-    env = os.environ.get("MASKMARGINAL_FIXTURE_ROOT")
+    env = os.environ.get("PLMGAUGE_FIXTURE_ROOT")
     if env:
         p = Path(env)
         return p if p.is_dir() else None
@@ -118,7 +118,7 @@ def study_root(repo_root, strict_skip) -> Path:
         strict_skip(
             "study repository not found: need a parent directory containing both "
             "scripts/make_notebook_13.py and results/affinity_ladder_*_CONVERGED/. "
-            "Set MASKMARGINAL_FIXTURE_ROOT to point at it. Fixtures are never "
+            "Set PLMGAUGE_FIXTURE_ROOT to point at it. Fixtures are never "
             "vendored into this package -- see conftest.py for why."
         )
     return repo_root
@@ -256,7 +256,7 @@ def require_transformers(strict_skip):
     except ImportError:
         strict_skip(
             "transformers is not installed; install the extra: "
-            "pip install maskmarginal[torch]"
+            "pip install plmgauge[torch]"
         )
 
 
@@ -265,7 +265,7 @@ def require_torch(strict_skip):
     try:
         import torch  # noqa: F401
     except ImportError:
-        strict_skip("torch is not installed; install the extra: maskmarginal[torch]")
+        strict_skip("torch is not installed; install the extra: plmgauge[torch]")
 
 
 @pytest.fixture
@@ -275,7 +275,7 @@ def require_biopython(strict_skip):
     except ImportError:
         strict_skip(
             "biopython is not installed; install the extra: "
-            "pip install maskmarginal[alignment]"
+            "pip install plmgauge[alignment]"
         )
 
 
@@ -286,7 +286,7 @@ def require_riot_na(strict_skip):
     except ImportError:
         strict_skip(
             "riot_na is not installed; install the extra: "
-            "pip install maskmarginal[numbering] (NON-COMMERCIAL licence)"
+            "pip install plmgauge[numbering] (NON-COMMERCIAL licence)"
         )
 
 

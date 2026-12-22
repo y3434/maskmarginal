@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "maskmarginal"
+name = "plmgauge"
 version = "0.1.0"
 description = "Masked-marginal pseudo-log-likelihood measurement harness. Computes a quantity and its statistics; it does not predict binding."
 readme = "README.md"
@@ -37,8 +37,8 @@ alignment = ["biopython>=1.81"]
 # Required for the exact (tier 1) CDR-H3 extractor.
 #
 # riot_na is distributed under a NON-COMMERCIAL licence.  It is deliberately an
-# optional extra so that installing maskmarginal does not pull a non-commercial
-# dependency into a commercial environment.  See maskmarginal.cdr3 for details.
+# optional extra so that installing plmgauge does not pull a non-commercial
+# dependency into a commercial environment.  See plmgauge.cdr3 for details.
 numbering = ["riot_na>=5.0"]
 test = ["pytest>=7.0"]
 
@@ -46,5 +46,5 @@ test = ["pytest>=7.0"]
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["src/maskmarginal/tests"]
+testpaths = ["src/plmgauge/tests"]
 filterwarnings = ["ignore::DeprecationWarning"]
