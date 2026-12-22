@@ -34,17 +34,32 @@ Hand it any masked protein language model and a tokenizer, and it returns:
 
 ## Install
 
+Not on PyPI yet. Install from source:
+
 ```bash
-pip install plmgauge
+pip install git+https://github.com/y3434/PLMGauge.git
 ```
 
 Extras, all optional:
 
 ```bash
-pip install "plmgauge[torch]"       # transformers, for from_pretrained()
-pip install "plmgauge[alignment]"   # biopython, for GappedIdentity
-pip install "plmgauge[numbering]"   # riot_na, for exact IMGT CDR-H3
+pip install "plmgauge[torch] @ git+https://github.com/y3434/PLMGauge.git"       # transformers, for from_pretrained()
+pip install "plmgauge[alignment] @ git+https://github.com/y3434/PLMGauge.git"   # biopython, for GappedIdentity
+pip install "plmgauge[numbering] @ git+https://github.com/y3434/PLMGauge.git"   # riot_na, for exact IMGT CDR-H3
 ```
+
+Or clone and install editable, which is what you want if you intend to run the
+test suite:
+
+```bash
+git clone https://github.com/y3434/PLMGauge.git
+cd PLMGauge
+pip install -e ".[test]"
+pytest src/plmgauge/tests -q
+```
+
+The distribution and import name is `plmgauge`; the project is PLMGauge. Once it
+is published the first command becomes `pip install plmgauge`.
 
 > **Licence note on `[numbering]`.** `riot_na` is licensed for non-commercial
 > use by non-commercial organizations. It is kept an optional extra precisely so
