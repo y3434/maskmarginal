@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maskmarginal"
+version = "0.1.0"
+description = "Masked-marginal pseudo-log-likelihood measurement harness. Computes a quantity and its statistics; it does not predict binding."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Yassin Ali" }]
+keywords = [
+    "masked-language-model",
+    "pseudo-log-likelihood",
+    "pseudo-perplexity",
+    "measurement",
+    "reproducibility",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+# Required for MaskedLMScorer and anything that runs a forward pass.
+torch = ["transformers>=4.40", "torch>=2.0"]
+# Required for GappedIdentity.  Imported lazily; the ungapped measures work without it.
+alignment = ["biopython>=1.81"]
+# Required for the exact (tier 1) CDR-H3 extractor.
+#
+# riot_na is distributed under a NON-COMMERCIAL licence.  It is deliberately an
+# optional extra so that installing maskmarginal does not pull a non-commercial
+# dependency into a commercial environment.  See maskmarginal.cdr3 for details.
+numbering = ["riot_na>=5.0"]
+test = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["src/maskmarginal/tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

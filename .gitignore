@@ -1,0 +1,34 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Never commit data.
+# Test fixtures are read in place from the originating study or skipped; no
+# sequence or affinity file belongs in this repository. See README, "Data".
+*.csv
+*.tsv
+*.fasta
+*.fa
+*.zip
+*.pdf
